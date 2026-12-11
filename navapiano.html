@@ -1,0 +1,3482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NavaPiano" />
+  <meta name="theme-color" content="#0b0e14" />
+  <title>NavaPiano — NavaSight iPad Piano &amp; MIDI Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input {
+      user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0b0e14;
+      color: #f8fafc;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #131822;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2d3748;
+      border-radius: 9999px;
+    }
+
+    /* Realistic Piano Key Styling */
+    .piano-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      background: #0a0c10;
+      padding: 6px 8px 10px 8px;
+      box-shadow: inset 0 10px 24px rgba(0, 0, 0, 0.85);
+    }
+
+    .white-keys-layer {
+      position: relative;
+      display: flex;
+      width: 100%;
+      height: 100%;
+      gap: 3px;
+    }
+
+    .white-key {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 78%, #e2e8f0 96%, #cbd5e1 100%);
+      border-radius: 0 0 10px 10px;
+      box-shadow:
+        0 4px 6px rgba(0, 0, 0, 0.45),
+        inset 0 -4px 0 #cbd5e1,
+        inset 1px 0 0 rgba(255,255,255,0.9);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 10px;
+      cursor: pointer;
+      transition: transform 0.05s ease, background 0.08s ease, box-shadow 0.08s ease;
+      z-index: 1;
+    }
+
+    .white-key:active,
+    .white-key.user-pressed {
+      transform: translateY(3px);
+      background: linear-gradient(180deg, #e2e8f0 0%, #f1f5f9 85%, #cbd5e1 100%);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), inset 0 -1px 0 #94a3b8;
+    }
+
+    /* Light Red Target / Self-Play Glow (Right Hand) */
+    .white-key.guide-rh {
+      background: linear-gradient(180deg, #ffe4e6 0%, #ff8a8e 55%, #ff5a5f 100%) !important;
+      box-shadow:
+        0 0 22px rgba(255, 90, 95, 0.78),
+        inset 0 -4px 0 #e11d48 !important;
+      color: #ffffff;
+    }
+
+    /* Soft Blue Target / Self-Play Glow (Left Hand) */
+    .white-key.guide-lh {
+      background: linear-gradient(180deg, #dbeafe 0%, #60a5fa 55%, #3b82f6 100%) !important;
+      box-shadow:
+        0 0 22px rgba(59, 130, 246, 0.78),
+        inset 0 -4px 0 #1d4ed8 !important;
+      color: #ffffff;
+    }
+
+    .black-keys-layer {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      right: 8px;
+      height: 60%;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .black-key {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      background: linear-gradient(180deg, #27272a 0%, #18181b 75%, #09090b 100%);
+      border-radius: 0 0 7px 7px;
+      box-shadow:
+        0 6px 10px rgba(0, 0, 0, 0.75),
+        inset 0 -5px 2px rgba(255, 255, 255, 0.14),
+        inset 1px 0 1px rgba(255, 255, 255, 0.12);
+      pointer-events: auto;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 8px;
+      transition: transform 0.05s ease, background 0.08s ease, opacity 0.2s ease;
+    }
+
+    .black-key:active,
+    .black-key.user-pressed {
+      transform: translateY(3px);
+      background: linear-gradient(180deg, #18181b 0%, #09090b 100%);
+    }
+
+    /* Easy Mode: Minimized non-clickable visual reference markers (~22% total height) */
+    .black-key.easy-locked {
+      height: 36% !important;
+      opacity: 0.35;
+      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+      pointer-events: none !important;
+      cursor: default;
+      border-radius: 0 0 4px 4px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Light Red Target / Self-Play Glow on Black Key */
+    .black-key.guide-rh {
+      background: linear-gradient(180deg, #ff8a8e 0%, #ff5a5f 65%, #e11d48 100%) !important;
+      box-shadow:
+        0 0 20px rgba(255, 90, 95, 0.9),
+        inset 0 -3px 0 #9f1239 !important;
+    }
+
+    .black-key.guide-lh {
+      background: linear-gradient(180deg, #93c5fd 0%, #3b82f6 65%, #1d4ed8 100%) !important;
+      box-shadow:
+        0 0 20px rgba(59, 130, 246, 0.9),
+        inset 0 -3px 0 #1e3a8a !important;
+    }
+
+    @keyframes targetPulse {
+      0%, 100% { filter: brightness(1); transform: translateY(0px); }
+      50% { filter: brightness(1.22); transform: translateY(1px); }
+    }
+    .learn-pulse {
+      animation: targetPulse 1s infinite ease-in-out;
+    }
+
+    .key-press-badge {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(15, 23, 42, 0.88);
+      color: #ffffff;
+      padding: 2px 6px;
+      border-radius: 9999px;
+      margin-bottom: 4px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+      pointer-events: none;
+    }
+
+    .finger-hint {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #fbbf24;
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 5px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+
+    #sheetCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden bg-[#0b0e14] text-slate-100">
+
+  <!-- ==================== 1. TOP CONTROL BAR ==================== -->
+  <header class="h-14 min-h-[56px] px-2.5 sm:px-3.5 bg-[#111622] border-b border-slate-800/90 flex items-center justify-between gap-1.5 z-30 shadow-md">
+    <!-- Left: NavaSight Ecosystem Back Link + Profile Pill + Song Selector + Import + Folder -->
+    <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+      <a href="https://navasight.github.io/navasight/#ecosystem" title="Back to NavaSight Ecosystem"
+        class="flex items-center gap-1 bg-slate-900 hover:bg-slate-800 text-amber-300 hover:text-amber-200 border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-xs font-extrabold transition shrink-0">
+        <span>←</span>
+        <span class="hidden xl:inline">NavaSight</span>
+      </a>
+
+      <!-- Active User Profile & Star Rank Pill -->
+      <button id="openProfileTrackerBtn" title="View Repertoire Memory, Stars & Switch Profile"
+        class="flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 border border-amber-500/40 rounded-xl px-2.5 py-1.5 transition shrink-0 cursor-pointer">
+        <span id="headerAvatar" class="text-base leading-none">🎹</span>
+        <div class="text-left leading-tight hidden sm:block">
+          <div class="flex items-center gap-1">
+            <span id="headerProfileName" class="text-xs font-extrabold text-white max-w-[82px] truncate">Player</span>
+            <span class="text-[11px] font-black text-amber-400">★ <span id="headerStarCount">0</span></span>
+          </div>
+          <span id="headerRankTitle" class="block text-[9px] font-bold text-slate-400 uppercase tracking-wider">Rookie Pianist</span>
+        </div>
+        <span class="sm:hidden text-xs font-black text-amber-400">★<span id="headerStarCountMobile">0</span></span>
+      </button>
+
+      <!-- Song Selector Dropdown -->
+      <select id="songSelect" aria-label="Select Song"
+        class="bg-slate-900/90 hover:bg-slate-800 text-slate-100 text-xs sm:text-sm font-semibold rounded-xl pl-2.5 pr-7 py-2 border border-slate-700/80 focus:outline-none focus:border-amber-400 transition max-w-[140px] sm:max-w-[205px] truncate cursor-pointer">
+      </select>
+
+      <!-- Import / Custom MIDI Modal Button -->
+      <button id="openLibraryBtn"
+        class="flex items-center gap-1 bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-extrabold text-xs px-2.5 py-2 rounded-xl shadow-md shadow-amber-500/15 transition shrink-0 cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+        </svg>
+        <span class="hidden md:inline">Import / Name MIDI</span>
+        <span class="md:hidden">MIDI</span>
+      </button>
+
+      <!-- NavaPiano Folder Button -->
+      <button id="openFolderBtn" title="On My iPad > NavaPiano Folder"
+        class="flex items-center gap-1 bg-slate-800/90 hover:bg-slate-700 text-amber-300 border border-slate-700/80 font-semibold text-xs px-2 py-2 rounded-xl transition shrink-0 cursor-pointer">
+        <span>📁</span>
+        <span id="folderCountBadge" class="bg-amber-500/20 text-amber-300 text-[10px] font-bold px-1.5 py-0.5 rounded-md">0</span>
+      </button>
+    </div>
+
+    <!-- Center: Transport + 3 Modes (Learn / Challenge / Self-Play) + Difficulty -->
+    <div class="flex items-center gap-1.5">
+      <!-- Play / Pause / Restart -->
+      <div class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800">
+        <button id="playPauseBtn" title="Play / Pause / Guide"
+          class="flex items-center gap-1 bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer">
+          <span id="playIcon">🎹</span>
+          <span id="playLabel" class="hidden xl:inline">Pre-Lit</span>
+        </button>
+        <button id="restartBtn" title="Restart Song"
+          class="text-slate-300 hover:text-white hover:bg-slate-800 text-xs font-bold px-2 py-1.5 rounded-lg transition cursor-pointer">
+          ↺
+        </button>
+      </div>
+
+      <!-- 3-Way Mode Toggle: Learn Mode | Challenge (Stars) | Self-Play -->
+      <div class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800 text-[11px] sm:text-xs font-extrabold">
+        <button id="modeLearn"
+          class="px-2 sm:px-2.5 py-1.5 rounded-lg transition cursor-pointer bg-rose-500 text-white shadow">
+          Learn
+        </button>
+        <button id="modeChallenge" title="Unlit keys — earn stars at 80%+ accuracy!"
+          class="px-2 sm:px-2.5 py-1.5 rounded-lg transition cursor-pointer text-amber-300 hover:text-white flex items-center gap-1">
+          <span>★ Challenge</span>
+        </button>
+        <button id="modeSelfPlay"
+          class="px-2 sm:px-2.5 py-1.5 rounded-lg transition cursor-pointer text-slate-400 hover:text-white">
+          Self-Play
+        </button>
+      </div>
+
+      <!-- Difficulty Selector -->
+      <div class="hidden lg:flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs font-bold">
+        <button data-diff="easy" class="diff-btn px-2 py-1.5 rounded-lg transition cursor-pointer bg-emerald-500 text-slate-950">
+          Easy <span class="text-[10px] opacity-80">1★</span>
+        </button>
+        <button data-diff="medium" class="diff-btn px-2 py-1.5 rounded-lg transition cursor-pointer text-slate-400 hover:text-white">
+          Med <span class="text-[10px] opacity-80">2★</span>
+        </button>
+        <button data-diff="advanced" class="diff-btn px-2 py-1.5 rounded-lg transition cursor-pointer text-slate-400 hover:text-white">
+          Adv <span class="text-[10px] opacity-80">5★</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right: Streak + Metronome + Tempo + Labels -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <!-- Compact Difficulty Dropdown for smaller screens -->
+      <select id="mobileDiffSelect" aria-label="Difficulty"
+        class="lg:hidden bg-slate-900 text-emerald-400 text-xs font-bold rounded-xl px-2 py-1.5 border border-slate-700">
+        <option value="easy">Easy (1★)</option>
+        <option value="medium">Med (2★)</option>
+        <option value="advanced">Adv (5★)</option>
+      </select>
+
+      <!-- Streak Counter -->
+      <div id="streakPill" title="Consecutive right notes"
+        class="hidden sm:flex items-center gap-1 bg-slate-900 border border-slate-800 px-2 py-1.5 rounded-xl text-xs font-extrabold text-amber-400">
+        <span>🔥</span>
+        <span id="streakCount">0</span>
+      </div>
+
+      <!-- Metronome Toggle -->
+      <button id="metronomeBtn" title="Toggle Metronome Pulse"
+        class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-bold px-2 py-1.5 rounded-xl transition cursor-pointer">
+        ⏱
+      </button>
+
+      <!-- Tempo Selector -->
+      <div class="hidden xl:flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800 text-[11px] font-bold">
+        <button data-tempo="0.5" class="tempo-btn px-1.5 py-1 rounded-lg text-slate-400 hover:text-white cursor-pointer">0.5x</button>
+        <button data-tempo="0.75" class="tempo-btn px-1.5 py-1 rounded-lg text-slate-400 hover:text-white cursor-pointer">0.75x</button>
+        <button data-tempo="1" class="tempo-btn px-1.5 py-1 rounded-lg bg-slate-700 text-white cursor-pointer">1x</button>
+      </div>
+
+      <!-- Key Labels Toggle -->
+      <button id="toggleLabelsBtn" title="Toggle Note Names on Keys"
+        class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-bold px-2 py-1.5 rounded-xl transition cursor-pointer">
+        ABC
+      </button>
+
+      <!-- Settings Modal Button (Master Code 9999 & App Options) -->
+      <button id="openSettingsBtn" title="Settings & Master Override (9999)"
+        class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold px-2 py-1.5 rounded-xl transition cursor-pointer">
+        ⚙
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== FIRST-TIME WELCOME BANNER (DISMISSIBLE) ==================== -->
+  <div id="firstTimeWelcomeBanner"
+    class="hidden bg-gradient-to-r from-amber-500 via-amber-400 to-rose-500 text-slate-950 px-4 py-2 flex items-center justify-between gap-3 z-20 shadow-lg">
+    <div class="flex items-center gap-2.5 text-xs sm:text-sm font-extrabold">
+      <span class="text-lg">🎉</span>
+      <span>
+        Welcome to NavaPiano, <strong id="welcomeUserName">Pianist</strong>! Practice with pre-lit keys in <strong>Learn Mode</strong>, then switch to <strong>★ Challenge Mode</strong> (unlit keys) to master songs &amp; earn stars!
+      </span>
+    </div>
+    <button id="dismissWelcomeBtn"
+      class="bg-slate-950 text-white text-xs font-bold px-3 py-1 rounded-lg hover:bg-slate-800 shrink-0 cursor-pointer">
+      Got it!
+    </button>
+  </div>
+
+  <!-- ==================== 2. TOP SYNCHRONIZED LYRICS RIBBON ==================== -->
+  <section aria-label="Synchronized Lyrics"
+    class="h-[10vh] min-h-[54px] max-h-[76px] bg-gradient-to-r from-[#121726] via-[#171e31] to-[#121726] border-b border-slate-800/90 px-4 flex flex-col items-center justify-center relative overflow-hidden">
+    <!-- Left Status Pill -->
+    <div class="hidden md:flex items-center gap-2 absolute left-3.5 top-1/2 -translate-y-1/2">
+      <span id="statusBadge"
+        class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30">
+        <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+        <span id="statusText">Learn Mode • Pre-Lit</span>
+      </span>
+    </div>
+
+    <!-- Active Karaoke Lyric Line -->
+    <div id="lyricsActiveLine" class="text-xl sm:text-2xl font-black tracking-tight text-center leading-tight truncate max-w-4xl">
+      <span class="text-slate-300">Tap the lit key to start playing</span>
+    </div>
+
+    <!-- Upcoming Next Line Preview -->
+    <div id="lyricsNextLine" class="text-xs font-semibold text-slate-300 truncate max-w-3xl mt-0.5">
+      ♪ Synchronized lyrics &amp; MIDI karaoke track ready
+    </div>
+
+    <!-- Right Controls: Hand Isolation + Challenge Accuracy -->
+    <div class="hidden lg:flex items-center gap-2 absolute right-3.5 top-1/2 -translate-y-1/2">
+      <!-- Challenge Live Accuracy Meter -->
+      <div id="challengeAccuracyPill" class="hidden items-center gap-1.5 bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-extrabold px-2.5 py-1 rounded-full">
+        <span>★ Accuracy:</span>
+      <!-- Challenge Mode Banner Pill + Quick Recall 4-Bar Hint -->
+      <div id="challengePromptBanner"
+        class="hidden absolute top-2 right-3 bg-amber-500 text-slate-950 text-xs sm:text-sm font-black pl-3.5 pr-1.5 py-1 rounded-full shadow-xl border-2 border-slate-900/20 flex items-center gap-2">
+        <span>★ Challenge: Play from Memory!</span>
+        <button id="quickRecallBtn" title="Preview the next 4 bars as a quick memory hint"
+          class="bg-slate-950 hover:bg-slate-800 text-amber-300 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full transition cursor-pointer">
+          💡 Quick Recall (4 Bars)
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. COMPACT SCROLLING SHEET MUSIC & STAFF GUIDE ==================== -->
+  <section aria-label="Scrolling Sheet Music"
+    class="h-[24vh] min-h-[155px] max-h-[215px] bg-[#fdfcf8] border-b-4 border-slate-900 relative flex overflow-hidden shadow-inner">
+
+    <!-- Pinned Left Clef & E-G-B-D-F / F-A-C-E Mnemonic Legend -->
+    <div class="w-[175px] sm:w-[215px] h-full bg-[#f4f1ea] border-r-2 border-slate-300 shrink-0 relative flex flex-col justify-between py-1 px-2.5 z-10 shadow-md">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-black uppercase tracking-wider text-slate-700">Treble Staff</span>
+        <span id="difficultyStaffTag" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-600 text-white">1 OCTAVE</span>
+      </div>
+
+      <!-- Staff Lines + Mnemonic Labels Aligned Visually -->
+      <div class="relative flex-1 my-0.5 flex items-center">
+        <div class="text-5xl leading-none text-slate-800 select-none mr-1.5 font-serif" style="transform: translateY(-2px);">𝄞</div>
+
+        <div class="flex-1 h-[96px] sm:h-[104px] flex flex-col justify-between relative font-mono font-black">
+          <div class="flex items-center justify-between border-b-2 border-slate-700/80 leading-none pb-[1px]">
+            <span class="text-rose-600 text-sm">F</span>
+            <span class="text-[10px] text-slate-600 font-sans font-bold">Fine (L5)</span>
+          </div>
+          <div class="flex items-center justify-between leading-none text-amber-700 pl-3">
+            <span class="text-xs">E</span>
+            <span class="text-[9px] font-sans font-semibold opacity-85">Space 4</span>
+          </div>
+          <div class="flex items-center justify-between border-b-2 border-slate-700/80 leading-none pb-[1px]">
+            <span class="text-rose-600 text-sm">D</span>
+            <span class="text-[10px] text-slate-600 font-sans font-bold">Does (L4)</span>
+          </div>
+          <div class="flex items-center justify-between leading-none text-amber-700 pl-3">
+            <span class="text-xs">C</span>
+            <span class="text-[9px] font-sans font-semibold opacity-85">Space 3</span>
+          </div>
+          <div class="flex items-center justify-between border-b-2 border-slate-700/80 leading-none pb-[1px]">
+            <span class="text-rose-600 text-sm">B</span>
+            <span class="text-[10px] text-slate-600 font-sans font-bold">Boy (L3)</span>
+          </div>
+          <div class="flex items-center justify-between leading-none text-amber-700 pl-3">
+            <span class="text-xs">A</span>
+            <span class="text-[9px] font-sans font-semibold opacity-85">Space 2</span>
+          </div>
+          <div class="flex items-center justify-between border-b-2 border-slate-700/80 leading-none pb-[1px]">
+            <span class="text-rose-600 text-sm">G</span>
+            <span class="text-[10px] text-slate-600 font-sans font-bold">Good (L2)</span>
+          </div>
+          <div class="flex items-center justify-between leading-none text-amber-700 pl-3">
+            <span class="text-xs">F</span>
+            <span class="text-[9px] font-sans font-semibold opacity-85">Space 1</span>
+          </div>
+          <div class="flex items-center justify-between border-b-2 border-slate-700/80 leading-none pb-[1px]">
+            <span class="text-rose-600 text-sm">E</span>
+            <span class="text-[10px] text-slate-600 font-sans font-bold">Every (L1)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-[10px] font-extrabold text-slate-600 flex justify-between">
+        <span>Lines: <strong class="text-rose-600">E-G-B-D-F</strong></span>
+        <span>Spaces: <strong class="text-amber-700">F-A-C-E</strong></span>
+      </div>
+    </div>
+
+    <!-- Real-Time Scrolling Sheet Music Canvas -->
+    <div class="flex-1 h-full relative overflow-hidden">
+      <canvas id="sheetCanvas"></canvas>
+
+      <!-- A-B Measure Loop Quick Controls (Top Left of Sheet Canvas) -->
+      <div class="absolute top-2 left-3 flex items-center gap-1 bg-slate-900/85 text-white text-[10px] font-bold px-2 py-1 rounded-lg shadow">
+        <span>Loop:</span>
+        <button id="loopToggleBtn" class="px-1.5 py-0.5 rounded bg-slate-700 hover:bg-amber-500 hover:text-slate-950 transition cursor-pointer">OFF</button>
+        <button id="loopBarsBtn" class="hidden px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold cursor-pointer">Bars 1–2</button>
+      </div>
+
+      <!-- Learn Mode Prompt Overlay Pill -->
+      <div id="learnPromptBanner"
+        class="hidden absolute top-2 right-3 bg-rose-600 text-white text-xs sm:text-sm font-black px-3.5 py-1 rounded-full shadow-xl border-2 border-white/40 flex items-center gap-1.5">
+        <span>👆 Press Lit Key:</span>
+        <span id="learnTargetNoteNames" class="underline text-amber-200">C4</span>
+      </div>
+
+      <!-- Challenge Mode Banner Pill -->
+      <div id="challengePromptBanner"
+        class="hidden absolute top-2 right-3 bg-amber-500 text-slate-950 text-xs sm:text-sm font-black px-3.5 py-1 rounded-full shadow-xl border-2 border-slate-900/20 flex items-center gap-1.5">
+        <span>★ Challenge Mode: Play from Memory!</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. BOTTOM ~6" INTERACTIVE PLAYABLE PIANO KEYBOARD ==================== -->
+  <main class="flex-1 w-full bg-[#090b10] relative flex flex-col overflow-hidden">
+    <!-- Octave Shift Bar for Advanced Mode -->
+    <div id="octaveBar" class="hidden h-7 bg-[#121722] border-b border-slate-800 px-4 items-center justify-between text-[11px] font-semibold text-slate-400">
+      <span>Keyboard Range: <strong id="rangeLabel" class="text-amber-400">C3 – C6 (3 Octaves)</strong></span>
+      <div class="flex items-center gap-2">
+        <span class="hidden sm:inline text-slate-500">Keys: A–K (White) • W,E,T,Y,U (Black)</span>
+        <button id="octaveDownBtn" class="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-white rounded cursor-pointer">◀ Octave -</button>
+        <button id="octaveUpBtn" class="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-white rounded cursor-pointer">Octave + ▶</button>
+      </div>
+    </div>
+
+    <!-- Piano Keys Container -->
+    <div id="pianoWrapper" class="piano-container flex-1">
+      <div id="whiteKeysLayer" class="white-keys-layer"></div>
+      <div id="blackKeysLayer" class="black-keys-layer"></div>
+    </div>
+  </main>
+
+  <!-- ==================== STARTUP MODAL: 9-SLOT USER PROFILE SELECTOR ==================== -->
+  <div id="profileStartupModal" class="fixed inset-0 z-50 bg-[#070a10]/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-[#121826] border border-slate-700/90 rounded-3xl w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-6 py-5 border-b border-slate-800 bg-[#0d121d] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">🎹</span>
+            <h1 class="text-xl sm:text-2xl font-black text-white tracking-tight">Who’s Playing <span class="text-amber-400">NavaPiano</span>?</h1>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">Select one of up to 9 profiles to track stars, rank, and mastered songs.</p>
+        </div>
+        <span id="profileSlotCounter" class="text-xs font-extrabold px-3 py-1.5 rounded-full bg-slate-800 text-amber-300 border border-slate-700 self-start sm:self-center">
+          0 / 9 Slots Used
+        </span>
+      </div>
+
+      <div class="p-5 overflow-y-auto flex-1 space-y-5">
+        <!-- Grid of up to 9 Profiles -->
+        <div id="profilesGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Create New Profile Form (or Limit Warning when 9/9 reached) -->
+        <div id="createProfileBox" class="bg-slate-900/90 border border-slate-700 rounded-2xl p-4">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-amber-400 mb-2">Create New Pianist Profile</div>
+          <form id="createProfileForm" class="flex flex-col sm:flex-row gap-2.5">
+            <select id="newProfileAvatar" aria-label="Choose Avatar"
+              class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-lg text-center cursor-pointer">
+              <option value="🎹">🎹</option>
+              <option value="🎵">🎵</option>
+              <option value="🦊">🦊</option>
+              <option value="🚀">🚀</option>
+              <option value="🌟">🌟</option>
+              <option value="🎧">🎧</option>
+              <option value="🐱">🐱</option>
+              <option value="🦁">🦁</option>
+              <option value="🎸">🎸</option>
+            </select>
+            <input id="newProfileNameInput" type="text" maxlength="20" placeholder="Enter your name (e.g., Maya, Leo)..."
+              class="flex-1 bg-slate-800 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm font-bold text-white focus:outline-none" />
+            <input id="newProfilePinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="4-digit PIN (opt.)"
+              title="Optional 4-digit numeric PIN required to delete this profile"
+              class="w-full sm:w-40 bg-slate-800 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-white focus:outline-none" />
+            <button type="submit"
+              class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm px-5 py-2.5 rounded-xl shadow-lg cursor-pointer shrink-0">
+              + Create &amp; Play
+            </button>
+          </form>
+          <p class="text-[11px] text-slate-400 mt-2">
+            Optional: Set a 4-digit numeric PIN to lock profile deletion. Master code <strong class="text-amber-300">9999</strong> in Settings can override any PIN.
+          </p>
+        </div>
+
+        <div id="profileLimitWarning" class="hidden bg-rose-500/15 border border-rose-500/40 rounded-2xl p-4 text-xs font-bold text-rose-300 flex items-center justify-between gap-3">
+          <span>⚠️ Maximum of 9 profiles reached! Delete a profile slot (✕) above or use Master Code <strong>9999</strong> in Settings.</span>
+          <button id="limitOpenSettingsBtn" class="bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/40 px-3 py-1.5 rounded-xl shrink-0 cursor-pointer">
+            ⚙ Settings
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PROFILE PIN VERIFICATION FOR DELETION ==================== -->
+  <div id="pinVerifyModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#131a29] border-2 border-rose-500/60 rounded-3xl w-full max-w-sm p-6 text-center shadow-2xl space-y-4">
+      <div class="text-4xl">🔒</div>
+      <div>
+        <h2 class="text-lg font-black text-white">Enter Profile PIN</h2>
+        <p id="pinVerifySubtitle" class="text-xs text-slate-300 mt-1">
+          This profile is PIN-protected. Enter its 4-digit PIN to delete it.
+        </p>
+      </div>
+      <form id="pinVerifyForm" class="space-y-3">
+        <input id="pinVerifyInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••"
+          class="w-full bg-slate-950 border-2 border-slate-700 focus:border-rose-400 rounded-xl px-4 py-3 text-center text-xl font-mono font-black tracking-[0.4em] text-white focus:outline-none" />
+        <p id="pinVerifyError" class="hidden text-xs font-bold text-rose-400">Incorrect 4-digit PIN. Try again.</p>
+        <div class="flex gap-2 pt-1">
+          <button type="button" id="cancelPinVerifyBtn"
+            class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs py-2.5 rounded-xl cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit"
+            class="flex-1 bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs py-2.5 rounded-xl cursor-pointer">
+            Unlock &amp; Delete
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SETTINGS & MASTER OVERRIDE ("9999") ==================== -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#121826] border border-slate-700 rounded-3xl w-full max-w-xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-800 bg-[#0d121d] flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">⚙</span>
+          <div>
+            <h2 class="text-lg font-black text-white">NavaPiano Settings</h2>
+            <p class="text-[11px] text-slate-400">Master override code &amp; profile management</p>
+          </div>
+        </div>
+        <button id="closeSettingsBtn"
+          class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto flex-1 space-y-5">
+        <!-- Master Code 9999 Authentication Box -->
+        <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">🔑 Master Override Code</span>
+            <span id="masterOverrideStatusBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
+              Locked
+            </span>
+          </div>
+          <p class="text-xs text-slate-300">
+            Enter master code <code class="text-amber-300 font-bold">9999</code> to bypass individual profile PINs, remove any profile, or reset all profiles.
+          </p>
+          <form id="masterCodeForm" class="flex gap-2">
+            <input id="masterCodeInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Enter 9999"
+              class="flex-1 bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-2 text-sm font-mono font-black tracking-widest text-white focus:outline-none" />
+            <button type="submit"
+              class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs px-4 py-2 rounded-xl cursor-pointer shrink-0">
+              Unlock Override
+            </button>
+          </form>
+          <p id="masterCodeFeedback" class="hidden text-xs font-bold"></p>
+        </div>
+
+        <!-- Master Profile Removal List -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Manage &amp; Remove Profiles</h3>
+            <button id="masterClearAllProfilesBtn" disabled
+              class="disabled:opacity-40 disabled:cursor-not-allowed bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 text-[11px] font-extrabold px-2.5 py-1 rounded-lg transition cursor-pointer">
+              Remove All Profiles
+            </button>
+          </div>
+          <div id="settingsProfilesList" class="space-y-2">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Export / Import JSON Progress Backup -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-sky-400">💾 Backup &amp; Restore Progress</div>
+          <p class="text-xs text-slate-400">
+            Export all 9 profiles, stars, mastered songs, and saved NavaPiano folder songs to a JSON file, or restore a backup on another iPad.
+          </p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button id="exportBackupBtn"
+              class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs px-3.5 py-2 rounded-xl cursor-pointer transition">
+              ⬇ Export Backup (.JSON)
+            </button>
+            <label class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer transition">
+              ⬆ Restore Backup (.JSON)
+              <input id="importBackupInput" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CHALLENGE VICTORY / STAR CELEBRATION ==================== -->
+  <div id="victoryModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#131a29] border-2 border-amber-400/70 rounded-3xl w-full max-w-md p-6 text-center shadow-2xl space-y-4">
+      <div class="text-5xl">🏆</div>
+      <h2 class="text-2xl font-black text-white">Song Mastered!</h2>
+      <p id="victorySubtitle" class="text-sm text-slate-300 font-semibold">
+        You completed Twinkle, Twinkle, Little Star in Challenge Mode!
+      </p>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-1">
+        <div id="victoryStarsEarned" class="text-3xl font-black text-amber-400">+1 ★</div>
+        <div id="victoryAccuracyText" class="text-xs font-bold text-emerald-400">Accuracy: 96% • Added to Repertoire Memory</div>
+        <div id="victoryRankText" class="text-xs font-semibold text-slate-400 pt-1">Rank: Rookie Pianist</div>
+      </div>
+      <div class="flex gap-2.5 pt-1">
+        <button id="victoryPlayAgainBtn"
+          class="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs py-3 rounded-xl cursor-pointer">
+          Play Next Difficulty
+        </button>
+        <button id="victoryCloseBtn"
+          class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs py-3 rounded-xl cursor-pointer">
+          Awesome!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: IMPORT / NAME CUSTOM MIDI / LIBRARIES ==================== -->
+  <div id="libraryModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#131926] border border-slate-700 rounded-2xl w-full max-w-2xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-[#0f141f]">
+        <div>
+          <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+            <span class="text-amber-400">♫</span> Import &amp; Name Custom Music
+          </h2>
+          <p class="text-xs text-slate-400">Upload .MID/.KAR files, give your song a custom name, and save to NavaPiano</p>
+        </div>
+        <button id="closeLibraryBtn" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <!-- Modal Tabs -->
+      <div class="flex border-b border-slate-800 bg-[#111622] px-4 pt-2 gap-2 text-xs sm:text-sm font-bold">
+        <button data-tab="tab-upload" class="modal-tab px-3.5 py-2.5 rounded-t-xl bg-[#131926] text-amber-400 border-t border-x border-slate-700 cursor-pointer">
+          1. Upload &amp; Name MIDI
+        </button>
+        <button data-tab="tab-libraries" class="modal-tab px-3.5 py-2.5 rounded-t-xl text-slate-400 hover:text-white cursor-pointer">
+          2. Free MIDI Libraries
+        </button>
+        <button data-tab="tab-extractor" class="modal-tab px-3.5 py-2.5 rounded-t-xl text-slate-400 hover:text-white cursor-pointer">
+          3. Audio / YouTube Extractor
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 overflow-y-auto flex-1 space-y-4">
+
+        <!-- TAB 1: UPLOAD .MID / .KAR FILE + INLINE SONG NAME PROMPT -->
+        <div id="tab-upload" class="tab-panel space-y-4">
+          <!-- Drag & Drop / File Picker Zone -->
+          <div id="midiDropZone"
+            class="bg-slate-900/90 border-2 border-dashed border-amber-500/40 hover:border-amber-400 rounded-2xl p-6 text-center transition">
+            <div class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-400 mx-auto flex items-center justify-center text-2xl mb-2.5">📂</div>
+            <h3 class="text-base font-bold text-white">Drop or Choose a .MID / .KAR File</h3>
+            <p class="text-xs text-slate-400 max-w-md mx-auto mt-1">
+              After selecting your file, you’ll be prompted to enter or confirm a custom <strong class="text-amber-300">Song Name</strong> before saving to <strong class="text-slate-200">On My iPad &gt; NavaPiano</strong>.
+            </p>
+            <label class="inline-flex items-center gap-2 mt-4 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-lg cursor-pointer transition">
+              <span>Choose .MID or .KAR File</span>
+              <input id="midiFileInput" type="file" accept=".mid,.midi,.kar,audio/midi,audio/x-midi" class="hidden" />
+            </label>
+          </div>
+
+          <!-- Step 2: Inline Song Name Confirmation Prompt Card (Shown immediately after file is parsed) -->
+          <div id="customSongNamePromptCard" class="hidden bg-gradient-to-br from-amber-500/15 via-slate-900 to-rose-500/15 border-2 border-amber-400 rounded-2xl p-4 space-y-3 shadow-xl">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                <span>✍️ Name Your Custom Song</span>
+              </span>
+              <span id="parsedMidiSummaryBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                0 notes parsed
+              </span>
+            </div>
+
+            <div>
+              <label for="customSongTitleInput" class="block text-xs font-bold text-slate-300 mb-1">
+                Song Name (shown in your song selector &amp; NavaPiano folder):
+              </label>
+              <input id="customSongTitleInput" type="text" maxlength="60" placeholder="Enter custom song name..."
+                class="w-full bg-slate-950 border-2 border-amber-400/70 focus:border-amber-300 rounded-xl px-4 py-2.5 text-sm sm:text-base font-extrabold text-white focus:outline-none" />
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2 pt-1">
+              <button id="confirmSaveCustomSongBtn"
+                class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm py-2.5 px-4 rounded-xl shadow-lg cursor-pointer transition">
+                Save to NavaPiano Folder &amp; Play
+              </button>
+              <button id="cancelCustomSongBtn"
+                class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer">
+                Cancel
+              </button>
+            </div>
+          </div>
+
+          <div id="uploadStatusMsg" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
+
+          <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3.5 text-xs text-slate-300 space-y-1">
+            <div class="font-bold text-amber-400">How Difficulty Auto-Scaling Works on Custom Songs:</div>
+            <ul class="list-disc list-inside text-slate-400 space-y-1">
+              <li><strong class="text-emerald-400">Easy (1★):</strong> Isolates the lead melody on white keys within 1 octave (C4–C5).</li>
+              <li><strong class="text-sky-400">Medium (2★):</strong> Preserves sharps/flats across 2 octaves (C3–C5) with left-hand bass.</li>
+              <li><strong class="text-rose-400">Advanced (5★):</strong> Keeps full polyphonic chords across 3 octaves (C3–C6).</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- TAB 2: FREE MIDI LIBRARIES + NAMED SAMPLE IMPORT -->
+        <div id="tab-libraries" class="tab-panel hidden space-y-3">
+          <p class="text-xs text-slate-300">
+            Download royalty-free <code class="text-amber-300">.mid</code> files from public domain archives, or test importing a sample song with your own custom Song Name below:
+          </p>
+
+          <!-- 1-Click Sample Public Domain MIDI Generator with Song Name Input -->
+          <div class="bg-gradient-to-r from-amber-500/15 to-rose-500/15 border border-amber-500/40 rounded-xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider bg-amber-500 text-slate-950 px-2 py-0.5 rounded">Instant Sample MIDI</span>
+              <span class="text-[11px] text-slate-400">Saves to NavaPiano Folder</span>
+            </div>
+            <div>
+              <label for="sampleSongNameInput" class="block text-xs font-bold text-slate-200 mb-1">Custom Song Name:</label>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="sampleSongNameInput" type="text" maxlength="60" value="Für Elise (Beethoven Theme)"
+                  class="flex-1 bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-white focus:outline-none" />
+                <button id="loadSampleMidiBtn"
+                  class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs px-4 py-2.5 rounded-xl shrink-0 cursor-pointer shadow">
+                  + Save to NavaPiano &amp; Play
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Curated Safe Public Domain MIDI Websites -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <a href="https://bitmidi.com/" target="_blank" rel="noopener noreferrer"
+              class="block bg-slate-900 hover:bg-slate-800 border border-slate-700/80 rounded-xl p-3.5 transition">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-sm text-white">BitMidi Archive</span>
+                <span class="text-xs text-amber-400">↗</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">Over 113,000 community-indexed classic, video game, and pop MIDI files.</p>
+            </a>
+
+            <a href="https://www.mutopiaproject.org/" target="_blank" rel="noopener noreferrer"
+              class="block bg-slate-900 hover:bg-slate-800 border border-slate-700/80 rounded-xl p-3.5 transition">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-sm text-white">Mutopia Project</span>
+                <span class="text-xs text-amber-400">↗</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">Public-domain classical sheet music and clean solo piano MIDI files.</p>
+            </a>
+
+            <a href="https://archive.org/details/midi-collection" target="_blank" rel="noopener noreferrer"
+              class="block bg-slate-900 hover:bg-slate-800 border border-slate-700/80 rounded-xl p-3.5 transition">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-sm text-white">Internet Archive MIDI</span>
+                <span class="text-xs text-amber-400">↗</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">Open preservation collection including Karaoke (.kar) files with embedded lyrics.</p>
+            </a>
+
+            <a href="https://freemidi.org/" target="_blank" rel="noopener noreferrer"
+              class="block bg-slate-900 hover:bg-slate-800 border border-slate-700/80 rounded-xl p-3.5 transition">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-sm text-white">FreeMIDI.org</span>
+                <span class="text-xs text-amber-400">↗</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">Categorized rock, pop, jazz, and movie theme MIDI tracks for personal practice.</p>
+            </a>
+          </div>
+        </div>
+
+        <!-- TAB 3: EXTERNAL AUDIO / YOUTUBE TO MIDI EXTRACTOR -->
+        <div id="tab-extractor" class="tab-panel hidden space-y-4">
+          <div class="bg-slate-900 border border-slate-700 rounded-xl p-4 space-y-2">
+            <div class="flex items-center gap-2 text-amber-400 font-bold text-sm">
+              <span>⚡ Third-Party AI Audio-to-MIDI Conversion</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Convert any audio recording or link into a <code class="text-amber-300">.mid</code> file using a third-party browser tool, save it to your iPad, and import + name it in NavaPiano:
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <a href="https://basicpitch.spotify.com/" target="_blank" rel="noopener noreferrer"
+              class="block bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 rounded-xl p-4 transition">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-sm text-emerald-400">Spotify Basic Pitch</span>
+                <span class="text-xs text-emerald-300">Free Web App ↗</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1.5">
+                Runs in Safari on your iPad. Drop any audio clip or MP3 and export a clean polyphonic <code class="text-slate-200">.mid</code> file.
+              </p>
+            </a>
+
+            <a href="https://klang.io/piano2notes/" target="_blank" rel="noopener noreferrer"
+              class="block bg-slate-900 hover:bg-slate-800 border border-sky-500/40 rounded-xl p-4 transition">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-sm text-sky-400">Klangio Piano2Notes</span>
+                <span class="text-xs text-sky-300">Link / Audio ↗</span>
+      // Challenge Mode Banner Pill
+      const challengeBanner = document.getElementById('challengePromptBanner');
+      if (state.mode === 'challenge') {
+        challengeBanner.classList.remove('hidden');
+      } else {
+        challengeBanner.classList.add('hidden');
+      }
+
+      // Learn Mode Prompt Pill
+      const learnBanner = document.getElementById('learnPromptBanner');
+      if (state.mode === 'learn' && state.currentStepIndex < steps.length) {
+        const names = [...state.activeGuideRh, ...state.activeGuideLh].map(midiToNoteName).join(' + ');
+        document.getElementById('learnTargetNoteNames').textContent = names;
+        learnBanner.classList.remove('hidden');
+      } else {
+        learnBanner.classList.add('hidden');
+      }
+    }
+
+    // Quick Recall: briefly plays & flashes the upcoming 4 bars in Challenge Mode
+    let recallActive = false;
+    function triggerQuickRecall() {
+      if (recallActive) return;
+      const steps = getCurrentSteps();
+      if (state.currentStepIndex >= steps.length) return;
+
+      const song = getCurrentSong();
+      const startBeat = steps[state.currentStepIndex].t;
+      const recallSteps = steps.slice(state.currentStepIndex).filter(s => s.t < startBeat + 8);
+      if (recallSteps.length === 0) return;
+
+      recallActive = true;
+      synth.ensureContext();
+      showToast('💡 Playing 4-bar memory hint...');
+      const beatSec = 60 / (song.bpm * state.tempoMult);
+
+      recallSteps.forEach((st) => {
+        const delayMs = Math.max(0, (st.t - startBeat) * beatSec * 1000);
+        setTimeout(() => {
+          triggerStepAudio(st);
+          st.rh.forEach(m => {
+            const el = state.keyElements.get(m);
+            if (el) {
+              el.classList.add('guide-rh');
+              setTimeout(() => el.classList.remove('guide-rh'), 280);
+            }
+          });
+          st.lh.forEach(m => {
+            const el = state.keyElements.get(m);
+            if (el) {
+              el.classList.add('guide-lh');
+              setTimeout(() => el.classList.remove('guide-lh'), 280);
+            }
+          });
+        }, delayMs);
+      });
+
+      const totalMs = Math.max(800, ((recallSteps[recallSteps.length - 1].t - startBeat) + 1) * beatSec * 1000);
+      setTimeout(() => {
+        recallActive = false;
+      }, totalMs);
+    }
+
+    function isBlackKey(midi) {
+      return !WHITE_SEMITONES.has(midi % 12);
+    }
+
+    function midiToFreq(midi) {
+      return 440 * Math.pow(2, (midi - 69) / 12);
+    }
+
+    function midiToStaffStep(midi) {
+      const diatonicMap = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6];
+      const octave = Math.floor(midi / 12) - 1;
+      const semi = midi % 12;
+      const absDiatonic = octave * 7 + diatonicMap[semi];
+      const e4Diatonic = 4 * 7 + 2; // E4 = bottom line
+      return absDiatonic - e4Diatonic;
+    }
+
+    // Suggest ergonomic finger number (1=thumb .. 5=pinky) based on C4-G4 / octave position
+    function suggestFingerNumber(midi, isLeftHand = false) {
+      const semi = midi % 12;
+      if (isLeftHand) {
+        const lhMap = { 0: 5, 1: 4, 2: 4, 3: 3, 4: 3, 5: 2, 6: 2, 7: 1, 8: 2, 9: 2, 10: 1, 11: 1 };
+        return lhMap[semi] || 3;
+      }
+      const rhMap = { 0: 1, 1: 2, 2: 2, 3: 3, 4: 3, 5: 1, 6: 2, 7: 3, 8: 3, 9: 4, 10: 4, 11: 5 };
+      return rhMap[semi] || 2;
+    }
+
+    // Derive human-readable song title from filename
+    function formatFileNameToSongTitle(fileName) {
+      const base = String(fileName || 'Custom Song')
+        .replace(/\.(mid|midi|kar)$/i, '')
+        .replace(/[_-]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!base) return 'Custom Song';
+      return base.replace(/\b\w/g, ch => ch.toUpperCase());
+    }
+
+    // -------------------- 2. WEB AUDIO API PIANO & METRONOME SYNTH --------------------
+    class PianoSynth {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+      }
+
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = 0.65;
+
+          const compressor = this.ctx.createDynamicsCompressor();
+          compressor.threshold.value = -14;
+          compressor.knee.value = 18;
+          compressor.ratio.value = 4;
+          compressor.attack.value = 0.005;
+          compressor.release.value = 0.2;
+
+          this.masterGain.connect(compressor);
+          compressor.connect(this.ctx.destination);
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playNote(midi, duration = 0.55, velocity = 0.85) {
+        try {
+          this.ensureContext();
+          const now = this.ctx.currentTime;
+          const freq = midiToFreq(midi);
+
+          const osc1 = this.ctx.createOscillator();
+          const osc2 = this.ctx.createOscillator();
+          const osc3 = this.ctx.createOscillator();
+
+          osc1.type = 'triangle';
+          osc1.frequency.setValueAtTime(freq, now);
+
+          osc2.type = 'sine';
+          osc2.frequency.setValueAtTime(freq * 2, now);
+
+          osc3.type = 'sine';
+          osc3.frequency.setValueAtTime(freq * 3, now);
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(Math.min(4800, freq * 7), now);
+          filter.frequency.exponentialRampToValueAtTime(Math.max(450, freq * 2.2), now + duration + 0.35);
+
+          const gain1 = this.ctx.createGain();
+          const gain2 = this.ctx.createGain();
+          const gain3 = this.ctx.createGain();
+          const env = this.ctx.createGain();
+
+          gain1.gain.value = 0.65 * velocity;
+          gain2.gain.value = 0.22 * velocity;
+          gain3.gain.value = 0.08 * velocity;
+
+          const releaseTime = Math.max(0.45, Math.min(1.4, duration * 1.15));
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(0.95 * velocity, now + 0.012);
+          env.gain.exponentialRampToValueAtTime(0.32 * velocity, now + 0.18);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + releaseTime);
+
+          osc1.connect(gain1);
+          osc2.connect(gain2);
+          osc3.connect(gain3);
+
+          gain1.connect(filter);
+          gain2.connect(filter);
+          gain3.connect(filter);
+
+          filter.connect(env);
+          env.connect(this.masterGain);
+
+          osc1.start(now);
+          osc2.start(now);
+          osc3.start(now);
+
+          const stopTime = now + releaseTime + 0.05;
+          osc1.stop(stopTime);
+          osc2.stop(stopTime);
+          osc3.stop(stopTime);
+        } catch (err) {
+          console.warn('Web Audio notice:', err);
+        }
+      }
+
+      playClick(accent = false) {
+        try {
+          this.ensureContext();
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(accent ? 1050 : 780, now);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        } catch (e) {}
+      }
+    }
+
+    const synth = new PianoSynth();
+
+    // -------------------- 3. BUILT-IN SONGS WITH LYRICS & 3 DIFFICULTIES --------------------
+    const BUILTIN_SONGS = [
+      {
+        id: 'builtin-twinkle',
+        title: 'Twinkle, Twinkle, Little Star',
+        source: 'Built-in Classic',
+        bpm: 104,
+        lyricLines: [
+          'Twin-kle, twin-kle, lit-tle star,',
+          'How I won-der what you are!',
+          'Up a-bove the world so high,',
+          'Like a dia-mond in the sky.'
+        ],
+        arrangements: {
+          easy: [
+            { t: 0, d: 1, rh: [60], lh: [], lyric: 'Twin-', line: 0 },
+            { t: 1, d: 1, rh: [60], lh: [], lyric: 'kle, ', line: 0 },
+            { t: 2, d: 1, rh: [67], lh: [], lyric: 'twin-', line: 0 },
+            { t: 3, d: 1, rh: [67], lh: [], lyric: 'kle, ', line: 0 },
+            { t: 4, d: 1, rh: [69], lh: [], lyric: 'lit-', line: 0 },
+            { t: 5, d: 1, rh: [69], lh: [], lyric: 'tle ', line: 0 },
+            { t: 6, d: 2, rh: [67], lh: [], lyric: 'star,', line: 0 },
+
+            { t: 8, d: 1, rh: [65], lh: [], lyric: 'How ', line: 1 },
+            { t: 9, d: 1, rh: [65], lh: [], lyric: 'I ', line: 1 },
+            { t: 10, d: 1, rh: [64], lh: [], lyric: 'won-', line: 1 },
+            { t: 11, d: 1, rh: [64], lh: [], lyric: 'der ', line: 1 },
+            { t: 12, d: 1, rh: [62], lh: [], lyric: 'what ', line: 1 },
+            { t: 13, d: 1, rh: [62], lh: [], lyric: 'you ', line: 1 },
+            { t: 14, d: 2, rh: [60], lh: [], lyric: 'are!', line: 1 },
+
+            { t: 16, d: 1, rh: [67], lh: [], lyric: 'Up ', line: 2 },
+            { t: 17, d: 1, rh: [67], lh: [], lyric: 'a-', line: 2 },
+            { t: 18, d: 1, rh: [65], lh: [], lyric: 'bove ', line: 2 },
+            { t: 19, d: 1, rh: [65], lh: [], lyric: 'the ', line: 2 },
+            { t: 20, d: 1, rh: [64], lh: [], lyric: 'world ', line: 2 },
+            { t: 21, d: 1, rh: [64], lh: [], lyric: 'so ', line: 2 },
+            { t: 22, d: 2, rh: [62], lh: [], lyric: 'high,', line: 2 },
+
+            { t: 24, d: 1, rh: [67], lh: [], lyric: 'Like ', line: 3 },
+            { t: 25, d: 1, rh: [67], lh: [], lyric: 'a ', line: 3 },
+            { t: 26, d: 1, rh: [65], lh: [], lyric: 'dia-', line: 3 },
+            { t: 27, d: 1, rh: [65], lh: [], lyric: 'mond ', line: 3 },
+            { t: 28, d: 1, rh: [64], lh: [], lyric: 'in ', line: 3 },
+            { t: 29, d: 1, rh: [64], lh: [], lyric: 'the ', line: 3 },
+            { t: 30, d: 2, rh: [60], lh: [], lyric: 'sky.', line: 3 }
+          ],
+          medium: [
+            { t: 0, d: 1, rh: [62], lh: [50], lyric: 'Twin-', line: 0 },
+            { t: 1, d: 1, rh: [62], lh: [], lyric: 'kle, ', line: 0 },
+            { t: 2, d: 1, rh: [69], lh: [57], lyric: 'twin-', line: 0 },
+            { t: 3, d: 1, rh: [69], lh: [], lyric: 'kle, ', line: 0 },
+            { t: 4, d: 1, rh: [71], lh: [55], lyric: 'lit-', line: 0 },
+            { t: 5, d: 1, rh: [71], lh: [], lyric: 'tle ', line: 0 },
+            { t: 6, d: 2, rh: [69], lh: [50], lyric: 'star,', line: 0 },
+
+            { t: 8, d: 1, rh: [67], lh: [55], lyric: 'How ', line: 1 },
+            { t: 9, d: 1, rh: [67], lh: [], lyric: 'I ', line: 1 },
+            { t: 10, d: 1, rh: [66], lh: [50], lyric: 'won-', line: 1 },
+            { t: 11, d: 1, rh: [66], lh: [], lyric: 'der ', line: 1 },
+            { t: 12, d: 1, rh: [64], lh: [57], lyric: 'what ', line: 1 },
+            { t: 13, d: 1, rh: [64], lh: [], lyric: 'you ', line: 1 },
+            { t: 14, d: 2, rh: [62], lh: [50], lyric: 'are!', line: 1 },
+
+            { t: 16, d: 1, rh: [69], lh: [50], lyric: 'Up ', line: 2 },
+            { t: 17, d: 1, rh: [69], lh: [], lyric: 'a-', line: 2 },
+            { t: 18, d: 1, rh: [67], lh: [55], lyric: 'bove ', line: 2 },
+            { t: 19, d: 1, rh: [67], lh: [], lyric: 'the ', line: 2 },
+            { t: 20, d: 1, rh: [66], lh: [50], lyric: 'world ', line: 2 },
+            { t: 21, d: 1, rh: [66], lh: [], lyric: 'so ', line: 2 },
+            { t: 22, d: 2, rh: [64], lh: [57], lyric: 'high,', line: 2 },
+
+            { t: 24, d: 1, rh: [69], lh: [50], lyric: 'Like ', line: 3 },
+            { t: 25, d: 1, rh: [69], lh: [], lyric: 'a ', line: 3 },
+            { t: 26, d: 1, rh: [67], lh: [55], lyric: 'dia-', line: 3 },
+            { t: 27, d: 1, rh: [67], lh: [], lyric: 'mond ', line: 3 },
+            { t: 28, d: 1, rh: [66], lh: [57], lyric: 'in ', line: 3 },
+            { t: 29, d: 1, rh: [64], lh: [], lyric: 'the ', line: 3 },
+            { t: 30, d: 2, rh: [62], lh: [50], lyric: 'sky.', line: 3 }
+          ],
+          advanced: [
+            { t: 0, d: 1, rh: [62, 66], lh: [50, 57], lyric: 'Twin-', line: 0 },
+            { t: 1, d: 1, rh: [62, 66], lh: [], lyric: 'kle, ', line: 0 },
+            { t: 2, d: 1, rh: [69, 74], lh: [50, 57], lyric: 'twin-', line: 0 },
+            { t: 3, d: 1, rh: [69, 74], lh: [], lyric: 'kle, ', line: 0 },
+            { t: 4, d: 1, rh: [71, 76], lh: [55, 62], lyric: 'lit-', line: 0 },
+            { t: 5, d: 1, rh: [71, 76], lh: [], lyric: 'tle ', line: 0 },
+            { t: 6, d: 2, rh: [69, 74], lh: [50, 57], lyric: 'star,', line: 0 },
+
+            { t: 8, d: 1, rh: [67, 71], lh: [55, 62], lyric: 'How ', line: 1 },
+            { t: 9, d: 1, rh: [67, 71], lh: [], lyric: 'I ', line: 1 },
+            { t: 10, d: 1, rh: [66, 69], lh: [50, 57], lyric: 'won-', line: 1 },
+            { t: 11, d: 1, rh: [66, 69], lh: [], lyric: 'der ', line: 1 },
+            { t: 12, d: 1, rh: [64, 67], lh: [57, 61], lyric: 'what ', line: 1 },
+            { t: 13, d: 1, rh: [64, 67], lh: [], lyric: 'you ', line: 1 },
+            { t: 14, d: 2, rh: [62, 66], lh: [50, 57], lyric: 'are!', line: 1 },
+
+            { t: 16, d: 1, rh: [69, 74], lh: [50, 57], lyric: 'Up ', line: 2 },
+            { t: 17, d: 1, rh: [69, 74], lh: [], lyric: 'a-', line: 2 },
+            { t: 18, d: 1, rh: [67, 71], lh: [55, 62], lyric: 'bove ', line: 2 },
+            { t: 19, d: 1, rh: [67, 71], lh: [], lyric: 'the ', line: 2 },
+            { t: 20, d: 1, rh: [66, 69], lh: [50, 57], lyric: 'world ', line: 2 },
+            { t: 21, d: 1, rh: [66, 69], lh: [], lyric: 'so ', line: 2 },
+            { t: 22, d: 2, rh: [64, 69], lh: [57, 61], lyric: 'high,', line: 2 },
+
+            { t: 24, d: 1, rh: [69, 74], lh: [50, 57], lyric: 'Like ', line: 3 },
+            { t: 25, d: 1, rh: [69, 74], lh: [], lyric: 'a ', line: 3 },
+            { t: 26, d: 1, rh: [67, 71], lh: [55, 62], lyric: 'dia-', line: 3 },
+            { t: 27, d: 1, rh: [67, 71], lh: [], lyric: 'mond ', line: 3 },
+            { t: 28, d: 1, rh: [66, 69], lh: [57, 61], lyric: 'in ', line: 3 },
+            { t: 29, d: 1, rh: [64, 67], lh: [], lyric: 'the ', line: 3 },
+            { t: 30, d: 2, rh: [62, 66, 74], lh: [50, 57], lyric: 'sky.', line: 3 }
+          ]
+        }
+      },
+      {
+        id: 'builtin-ode',
+        title: 'Ode to Joy (Beethoven)',
+        source: 'Built-in Classic',
+        bpm: 112,
+        lyricLines: [
+          'Joy-ful, joy-ful, we a-dore Thee,',
+          'God of glo-ry, Lord of love;',
+          'Hearts un-fold like flow’rs be-fore Thee,',
+          'Op’-ning to the sun a-bove.'
+        ],
+        arrangements: {
+          easy: [
+            { t: 0, d: 1, rh: [64], lh: [], lyric: 'Joy-', line: 0 },
+            { t: 1, d: 1, rh: [64], lh: [], lyric: 'ful, ', line: 0 },
+            { t: 2, d: 1, rh: [65], lh: [], lyric: 'joy-', line: 0 },
+            { t: 3, d: 1, rh: [67], lh: [], lyric: 'ful, ', line: 0 },
+            { t: 4, d: 1, rh: [67], lh: [], lyric: 'we ', line: 0 },
+            { t: 5, d: 1, rh: [65], lh: [], lyric: 'a-', line: 0 },
+            { t: 6, d: 1, rh: [64], lh: [], lyric: 'dore ', line: 0 },
+            { t: 7, d: 1, rh: [62], lh: [], lyric: 'Thee,', line: 0 },
+
+            { t: 8, d: 1, rh: [60], lh: [], lyric: 'God ', line: 1 },
+            { t: 9, d: 1, rh: [60], lh: [], lyric: 'of ', line: 1 },
+            { t: 10, d: 1, rh: [62], lh: [], lyric: 'glo-', line: 1 },
+            { t: 11, d: 1, rh: [64], lh: [], lyric: 'ry, ', line: 1 },
+            { t: 12, d: 1.5, rh: [64], lh: [], lyric: 'Lord ', line: 1 },
+            { t: 13.5, d: 0.5, rh: [62], lh: [], lyric: 'of ', line: 1 },
+            { t: 14, d: 2, rh: [62], lh: [], lyric: 'love;', line: 1 },
+
+            { t: 16, d: 1, rh: [64], lh: [], lyric: 'Hearts ', line: 2 },
+            { t: 17, d: 1, rh: [64], lh: [], lyric: 'un-', line: 2 },
+            { t: 18, d: 1, rh: [65], lh: [], lyric: 'fold ', line: 2 },
+            { t: 19, d: 1, rh: [67], lh: [], lyric: 'like ', line: 2 },
+            { t: 20, d: 1, rh: [67], lh: [], lyric: 'flow’rs ', line: 2 },
+            { t: 21, d: 1, rh: [65], lh: [], lyric: 'be-', line: 2 },
+            { t: 22, d: 1, rh: [64], lh: [], lyric: 'fore ', line: 2 },
+            { t: 23, d: 1, rh: [62], lh: [], lyric: 'Thee,', line: 2 },
+
+            { t: 24, d: 1, rh: [60], lh: [], lyric: 'Op’-', line: 3 },
+            { t: 25, d: 1, rh: [60], lh: [], lyric: 'ning ', line: 3 },
+            { t: 26, d: 1, rh: [62], lh: [], lyric: 'to ', line: 3 },
+            { t: 27, d: 1, rh: [64], lh: [], lyric: 'the ', line: 3 },
+            { t: 28, d: 1.5, rh: [62], lh: [], lyric: 'sun ', line: 3 },
+            { t: 29.5, d: 0.5, rh: [60], lh: [], lyric: 'a-', line: 3 },
+            { t: 30, d: 2, rh: [60], lh: [], lyric: 'bove.', line: 3 }
+          ],
+          medium: [
+            { t: 0, d: 1, rh: [71], lh: [55], lyric: 'Joy-', line: 0 },
+            { t: 1, d: 1, rh: [71], lh: [], lyric: 'ful, ', line: 0 },
+            { t: 2, d: 1, rh: [72], lh: [55], lyric: 'joy-', line: 0 },
+            { t: 3, d: 1, rh: [74], lh: [], lyric: 'ful, ', line: 0 },
+            { t: 4, d: 1, rh: [74], lh: [50], lyric: 'we ', line: 0 },
+            { t: 5, d: 1, rh: [72], lh: [], lyric: 'a-', line: 0 },
+            { t: 6, d: 1, rh: [71], lh: [54], lyric: 'dore ', line: 0 },
+            { t: 7, d: 1, rh: [69], lh: [], lyric: 'Thee,', line: 0 },
+
+            { t: 8, d: 1, rh: [67], lh: [55], lyric: 'God ', line: 1 },
+            { t: 9, d: 1, rh: [67], lh: [], lyric: 'of ', line: 1 },
+            { t: 10, d: 1, rh: [69], lh: [57], lyric: 'glo-', line: 1 },
+            { t: 11, d: 1, rh: [71], lh: [], lyric: 'ry, ', line: 1 },
+            { t: 12, d: 1.5, rh: [71], lh: [50], lyric: 'Lord ', line: 1 },
+            { t: 13.5, d: 0.5, rh: [69], lh: [], lyric: 'of ', line: 1 },
+            { t: 14, d: 2, rh: [69], lh: [54], lyric: 'love;', line: 1 },
+
+            { t: 16, d: 1, rh: [71], lh: [55], lyric: 'Hearts ', line: 2 },
+            { t: 17, d: 1, rh: [71], lh: [], lyric: 'un-', line: 2 },
+            { t: 18, d: 1, rh: [72], lh: [55], lyric: 'fold ', line: 2 },
+            { t: 19, d: 1, rh: [74], lh: [], lyric: 'like ', line: 2 },
+            { t: 20, d: 1, rh: [74], lh: [50], lyric: 'flow’rs ', line: 2 },
+            { t: 21, d: 1, rh: [72], lh: [], lyric: 'be-', line: 2 },
+            { t: 22, d: 1, rh: [71], lh: [54], lyric: 'fore ', line: 2 },
+            { t: 23, d: 1, rh: [69], lh: [], lyric: 'Thee,', line: 2 },
+
+            { t: 24, d: 1, rh: [67], lh: [55], lyric: 'Op’-', line: 3 },
+            { t: 25, d: 1, rh: [67], lh: [], lyric: 'ning ', line: 3 },
+            { t: 26, d: 1, rh: [69], lh: [57], lyric: 'to ', line: 3 },
+            { t: 27, d: 1, rh: [71], lh: [], lyric: 'the ', line: 3 },
+            { t: 28, d: 1.5, rh: [69], lh: [50], lyric: 'sun ', line: 3 },
+            { t: 29.5, d: 0.5, rh: [67], lh: [54], lyric: 'a-', line: 3 },
+            { t: 30, d: 2, rh: [67], lh: [55], lyric: 'bove.', line: 3 }
+          ],
+          advanced: [
+            { t: 0, d: 1, rh: [67, 71], lh: [55, 62], lyric: 'Joy-', line: 0 },
+            { t: 1, d: 1, rh: [67, 71], lh: [], lyric: 'ful, ', line: 0 },
+            { t: 2, d: 1, rh: [69, 72], lh: [55, 62], lyric: 'joy-', line: 0 },
+            { t: 3, d: 1, rh: [71, 74], lh: [], lyric: 'ful, ', line: 0 },
+            { t: 4, d: 1, rh: [71, 74], lh: [50, 57], lyric: 'we ', line: 0 },
+            { t: 5, d: 1, rh: [69, 72], lh: [], lyric: 'a-', line: 0 },
+            { t: 6, d: 1, rh: [66, 71], lh: [54, 62], lyric: 'dore ', line: 0 },
+            { t: 7, d: 1, rh: [66, 69], lh: [], lyric: 'Thee,', line: 0 },
+
+            { t: 8, d: 1, rh: [62, 67], lh: [55, 62], lyric: 'God ', line: 1 },
+            { t: 9, d: 1, rh: [62, 67], lh: [], lyric: 'of ', line: 1 },
+            { t: 10, d: 1, rh: [66, 69], lh: [57, 64], lyric: 'glo-', line: 1 },
+            { t: 11, d: 1, rh: [67, 71], lh: [], lyric: 'ry, ', line: 1 },
+            { t: 12, d: 1.5, rh: [67, 71], lh: [50, 57], lyric: 'Lord ', line: 1 },
+            { t: 13.5, d: 0.5, rh: [66, 69], lh: [], lyric: 'of ', line: 1 },
+            { t: 14, d: 2, rh: [66, 69], lh: [54, 62], lyric: 'love;', line: 1 },
+
+            { t: 16, d: 1, rh: [67, 71], lh: [55, 62], lyric: 'Hearts ', line: 2 },
+            { t: 17, d: 1, rh: [67, 71], lh: [], lyric: 'un-', line: 2 },
+            { t: 18, d: 1, rh: [69, 72], lh: [55, 62], lyric: 'fold ', line: 2 },
+            { t: 19, d: 1, rh: [71, 74], lh: [], lyric: 'like ', line: 2 },
+            { t: 20, d: 1, rh: [71, 74], lh: [50, 57], lyric: 'flow’rs ', line: 2 },
+            { t: 21, d: 1, rh: [69, 72], lh: [], lyric: 'be-', line: 2 },
+            { t: 22, d: 1, rh: [66, 71], lh: [54, 62], lyric: 'fore ', line: 2 },
+            { t: 23, d: 1, rh: [66, 69], lh: [], lyric: 'Thee,', line: 2 },
+
+            { t: 24, d: 1, rh: [62, 67], lh: [55, 62], lyric: 'Op’-', line: 3 },
+            { t: 25, d: 1, rh: [62, 67], lh: [], lyric: 'ning ', line: 3 },
+            { t: 26, d: 1, rh: [66, 69], lh: [57, 64], lyric: 'to ', line: 3 },
+            { t: 27, d: 1, rh: [67, 71], lh: [], lyric: 'the ', line: 3 },
+            { t: 28, d: 1.5, rh: [66, 69], lh: [50, 57], lyric: 'sun ', line: 3 },
+            { t: 29.5, d: 0.5, rh: [62, 67], lh: [54, 62], lyric: 'a-', line: 3 },
+            { t: 30, d: 2, rh: [62, 67, 74], lh: [55, 62], lyric: 'bove.', line: 3 }
+          ]
+        }
+      },
+      {
+        id: 'builtin-sunshine',
+        title: 'You Are My Sunshine',
+        source: 'Built-in Sing-Along',
+        bpm: 108,
+        lyricLines: [
+          'You are my sun-shine, my on-ly sun-shine,',
+          'You make me hap-py when skies are gray,',
+          'You’ll nev-er know, dear, how much I love you,',
+          'Please don’t take my sun-shine a-way.'
+        ],
+        arrangements: {
+          easy: [
+            { t: 0, d: 0.75, rh: [60], lh: [], lyric: 'You ', line: 0 },
+            { t: 0.75, d: 0.75, rh: [65], lh: [], lyric: 'are ', line: 0 },
+            { t: 1.5, d: 0.75, rh: [67], lh: [], lyric: 'my ', line: 0 },
+            { t: 2.25, d: 1.25, rh: [69], lh: [], lyric: 'sun-', line: 0 },
+            { t: 3.5, d: 1.25, rh: [69], lh: [], lyric: 'shine, ', line: 0 },
+            { t: 4.75, d: 0.75, rh: [69], lh: [], lyric: 'my ', line: 0 },
+            { t: 5.5, d: 0.75, rh: [67], lh: [], lyric: 'on-', line: 0 },
+            { t: 6.25, d: 0.75, rh: [69], lh: [], lyric: 'ly ', line: 0 },
+            { t: 7, d: 1, rh: [65], lh: [], lyric: 'sun-', line: 0 },
+            { t: 8, d: 1.5, rh: [65], lh: [], lyric: 'shine,', line: 0 },
+
+            { t: 10, d: 0.75, rh: [65], lh: [], lyric: 'You ', line: 1 },
+            { t: 10.75, d: 0.75, rh: [67], lh: [], lyric: 'make ', line: 1 },
+            { t: 11.5, d: 0.75, rh: [69], lh: [], lyric: 'me ', line: 1 },
+            { t: 12.25, d: 1.25, rh: [71], lh: [], lyric: 'hap-', line: 1 },
+            { t: 13.5, d: 1.25, rh: [72], lh: [], lyric: 'py ', line: 1 },
+            { t: 14.75, d: 0.75, rh: [72], lh: [], lyric: 'when ', line: 1 },
+            { t: 15.5, d: 0.75, rh: [71], lh: [], lyric: 'skies ', line: 1 },
+            { t: 16.25, d: 0.75, rh: [69], lh: [], lyric: 'are ', line: 1 },
+            { t: 17, d: 2, rh: [67], lh: [], lyric: 'gray,', line: 1 },
+
+            { t: 19.5, d: 0.75, rh: [65], lh: [], lyric: 'You’ll ', line: 2 },
+            { t: 20.25, d: 0.75, rh: [67], lh: [], lyric: 'nev-', line: 2 },
+            { t: 21, d: 0.75, rh: [69], lh: [], lyric: 'er ', line: 2 },
+            { t: 21.75, d: 1.25, rh: [71], lh: [], lyric: 'know, ', line: 2 },
+            { t: 23, d: 1.25, rh: [72], lh: [], lyric: 'dear, ', line: 2 },
+            { t: 24.25, d: 0.75, rh: [72], lh: [], lyric: 'how ', line: 2 },
+            { t: 25, d: 0.75, rh: [71], lh: [], lyric: 'much ', line: 2 },
+            { t: 25.75, d: 0.75, rh: [69], lh: [], lyric: 'I ', line: 2 },
+            { t: 26.5, d: 1, rh: [67], lh: [], lyric: 'love ', line: 2 },
+            { t: 27.5, d: 1.5, rh: [65], lh: [], lyric: 'you,', line: 2 },
+
+            { t: 29.5, d: 0.75, rh: [65], lh: [], lyric: 'Please ', line: 3 },
+            { t: 30.25, d: 0.75, rh: [67], lh: [], lyric: 'don’t ', line: 3 },
+            { t: 31, d: 1.25, rh: [69], lh: [], lyric: 'take ', line: 3 },
+            { t: 32.25, d: 0.75, rh: [67], lh: [], lyric: 'my ', line: 3 },
+            { t: 33, d: 1, rh: [65], lh: [], lyric: 'sun-', line: 3 },
+            { t: 34, d: 1, rh: [67], lh: [], lyric: 'shine ', line: 3 },
+            { t: 35, d: 0.75, rh: [64], lh: [], lyric: 'a-', line: 3 },
+            { t: 35.75, d: 2, rh: [65], lh: [], lyric: 'way.', line: 3 }
+          ],
+          medium: [
+            { t: 0, d: 0.75, rh: [60], lh: [], lyric: 'You ', line: 0 },
+            { t: 0.75, d: 0.75, rh: [65], lh: [], lyric: 'are ', line: 0 },
+            { t: 1.5, d: 0.75, rh: [67], lh: [], lyric: 'my ', line: 0 },
+            { t: 2.25, d: 1.25, rh: [69], lh: [53], lyric: 'sun-', line: 0 },
+            { t: 3.5, d: 1.25, rh: [69], lh: [], lyric: 'shine, ', line: 0 },
+            { t: 4.75, d: 0.75, rh: [69], lh: [53], lyric: 'my ', line: 0 },
+            { t: 5.5, d: 0.75, rh: [68], lh: [], lyric: 'on-', line: 0 },
+            { t: 6.25, d: 0.75, rh: [69], lh: [], lyric: 'ly ', line: 0 },
+            { t: 7, d: 1, rh: [65], lh: [53], lyric: 'sun-', line: 0 },
+            { t: 8, d: 1.5, rh: [65], lh: [], lyric: 'shine,', line: 0 },
+
+            { t: 10, d: 0.75, rh: [65], lh: [], lyric: 'You ', line: 1 },
+            { t: 10.75, d: 0.75, rh: [67], lh: [], lyric: 'make ', line: 1 },
+            { t: 11.5, d: 0.75, rh: [69], lh: [], lyric: 'me ', line: 1 },
+            { t: 12.25, d: 1.25, rh: [70], lh: [58], lyric: 'hap-', line: 1 },
+            { t: 13.5, d: 1.25, rh: [74], lh: [], lyric: 'py ', line: 1 },
+            { t: 14.75, d: 0.75, rh: [74], lh: [58], lyric: 'when ', line: 1 },
+            { t: 15.5, d: 0.75, rh: [72], lh: [], lyric: 'skies ', line: 1 },
+            { t: 16.25, d: 0.75, rh: [70], lh: [], lyric: 'are ', line: 1 },
+            { t: 17, d: 2, rh: [69], lh: [53], lyric: 'gray,', line: 1 },
+
+            { t: 19.5, d: 0.75, rh: [65], lh: [], lyric: 'You’ll ', line: 2 },
+            { t: 20.25, d: 0.75, rh: [67], lh: [], lyric: 'nev-', line: 2 },
+            { t: 21, d: 0.75, rh: [69], lh: [], lyric: 'er ', line: 2 },
+            { t: 21.75, d: 1.25, rh: [70], lh: [58], lyric: 'know, ', line: 2 },
+            { t: 23, d: 1.25, rh: [74], lh: [], lyric: 'dear, ', line: 2 },
+            { t: 24.25, d: 0.75, rh: [74], lh: [58], lyric: 'how ', line: 2 },
+            { t: 25, d: 0.75, rh: [72], lh: [], lyric: 'much ', line: 2 },
+            { t: 25.75, d: 0.75, rh: [70], lh: [], lyric: 'I ', line: 2 },
+            { t: 26.5, d: 1, rh: [69], lh: [53], lyric: 'love ', line: 2 },
+            { t: 27.5, d: 1.5, rh: [65], lh: [], lyric: 'you,', line: 2 },
+
+            { t: 29.5, d: 0.75, rh: [65], lh: [], lyric: 'Please ', line: 3 },
+            { t: 30.25, d: 0.75, rh: [67], lh: [], lyric: 'don’t ', line: 3 },
+            { t: 31, d: 1.25, rh: [69], lh: [53], lyric: 'take ', line: 3 },
+            { t: 32.25, d: 0.75, rh: [70], lh: [], lyric: 'my ', line: 3 },
+            { t: 33, d: 1, rh: [67], lh: [48], lyric: 'sun-', line: 3 },
+            { t: 34, d: 1, rh: [67], lh: [], lyric: 'shine ', line: 3 },
+            { t: 35, d: 0.75, rh: [69], lh: [48], lyric: 'a-', line: 3 },
+            { t: 35.75, d: 2, rh: [65], lh: [53], lyric: 'way.', line: 3 }
+          ],
+          advanced: [
+            { t: 0, d: 0.75, rh: [60], lh: [], lyric: 'You ', line: 0 },
+            { t: 0.75, d: 0.75, rh: [65], lh: [], lyric: 'are ', line: 0 },
+            { t: 1.5, d: 0.75, rh: [67], lh: [], lyric: 'my ', line: 0 },
+            { t: 2.25, d: 1.25, rh: [65, 69], lh: [53, 60], lyric: 'sun-', line: 0 },
+            { t: 3.5, d: 1.25, rh: [65, 69], lh: [], lyric: 'shine, ', line: 0 },
+            { t: 4.75, d: 0.75, rh: [65, 69], lh: [53, 60], lyric: 'my ', line: 0 },
+            { t: 5.5, d: 0.75, rh: [64, 68], lh: [], lyric: 'on-', line: 0 },
+            { t: 6.25, d: 0.75, rh: [65, 69], lh: [], lyric: 'ly ', line: 0 },
+            { t: 7, d: 1, rh: [60, 65], lh: [53, 60], lyric: 'sun-', line: 0 },
+            { t: 8, d: 1.5, rh: [60, 65], lh: [], lyric: 'shine,', line: 0 },
+
+            { t: 10, d: 0.75, rh: [65], lh: [], lyric: 'You ', line: 1 },
+            { t: 10.75, d: 0.75, rh: [67], lh: [], lyric: 'make ', line: 1 },
+            { t: 11.5, d: 0.75, rh: [69], lh: [], lyric: 'me ', line: 1 },
+            { t: 12.25, d: 1.25, rh: [65, 70], lh: [58, 62], lyric: 'hap-', line: 1 },
+            { t: 13.5, d: 1.25, rh: [70, 74], lh: [], lyric: 'py ', line: 1 },
+            { t: 14.75, d: 0.75, rh: [70, 74], lh: [58, 62], lyric: 'when ', line: 1 },
+            { t: 15.5, d: 0.75, rh: [69, 72], lh: [], lyric: 'skies ', line: 1 },
+            { t: 16.25, d: 0.75, rh: [67, 70], lh: [], lyric: 'are ', line: 1 },
+            { t: 17, d: 2, rh: [65, 69], lh: [53, 60], lyric: 'gray,', line: 1 },
+
+            { t: 19.5, d: 0.75, rh: [65], lh: [], lyric: 'You’ll ', line: 2 },
+            { t: 20.25, d: 0.75, rh: [67], lh: [], lyric: 'nev-', line: 2 },
+            { t: 21, d: 0.75, rh: [69], lh: [], lyric: 'er ', line: 2 },
+            { t: 21.75, d: 1.25, rh: [65, 70], lh: [58, 62], lyric: 'know, ', line: 2 },
+            { t: 23, d: 1.25, rh: [70, 74], lh: [], lyric: 'dear, ', line: 2 },
+            { t: 24.25, d: 0.75, rh: [70, 74], lh: [58, 62], lyric: 'how ', line: 2 },
+            { t: 25, d: 0.75, rh: [69, 72], lh: [], lyric: 'much ', line: 2 },
+            { t: 25.75, d: 0.75, rh: [67, 70], lh: [], lyric: 'I ', line: 2 },
+            { t: 26.5, d: 1, rh: [65, 69], lh: [53, 60], lyric: 'love ', line: 2 },
+            { t: 27.5, d: 1.5, rh: [60, 65], lh: [], lyric: 'you,', line: 2 },
+
+            { t: 29.5, d: 0.75, rh: [65], lh: [], lyric: 'Please ', line: 3 },
+            { t: 30.25, d: 0.75, rh: [67], lh: [], lyric: 'don’t ', line: 3 },
+            { t: 31, d: 1.25, rh: [65, 69], lh: [53, 60], lyric: 'take ', line: 3 },
+            { t: 32.25, d: 0.75, rh: [67, 70], lh: [], lyric: 'my ', line: 3 },
+            { t: 33, d: 1, rh: [64, 67], lh: [48, 55], lyric: 'sun-', line: 3 },
+            { t: 34, d: 1, rh: [64, 67], lh: [], lyric: 'shine ', line: 3 },
+            { t: 35, d: 0.75, rh: [64, 69], lh: [48, 55], lyric: 'a-', line: 3 },
+            { t: 35.75, d: 2, rh: [60, 65, 77], lh: [53, 60], lyric: 'way.', line: 3 }
+          ]
+        }
+      }
+    ];
+
+    // -------------------- 4. BINARY STANDARD MIDI (.MID / .KAR) PARSER --------------------
+    function parseStandardMidi(arrayBuffer, fileName = 'Uploaded Song.mid') {
+      const data = new DataView(arrayBuffer);
+      let pos = 0;
+
+      function readStr(len) {
+        let s = '';
+        for (let i = 0; i < len && pos < data.byteLength; i++) {
+          s += String.fromCharCode(data.getUint8(pos++));
+        }
+        return s;
+      }
+
+      function readVarLen() {
+        let val = 0;
+        while (pos < data.byteLength) {
+          const b = data.getUint8(pos++);
+          val = (val << 7) | (b & 0x7f);
+          if (!(b & 0x80)) break;
+        }
+        return val;
+      }
+
+      const headerChunk = readStr(4);
+      if (headerChunk !== 'MThd') {
+        throw new Error('Invalid MIDI file: missing MThd header.');
+      }
+
+      const headerLen = data.getUint32(pos); pos += 4;
+      const format = data.getUint16(pos); pos += 2;
+      const numTracks = data.getUint16(pos); pos += 2;
+      const division = data.getUint16(pos); pos += 2;
+      if (headerLen > 6) pos += (headerLen - 6);
+
+      const ticksPerBeat = (division & 0x8000) ? 480 : division;
+      let bpm = 110;
+      const rawNotes = [];
+      const rawLyrics = [];
+
+      for (let trk = 0; trk < numTracks && pos < data.byteLength; trk++) {
+        const chunkId = readStr(4);
+        if (chunkId !== 'MTrk') break;
+        const trackLen = data.getUint32(pos); pos += 4;
+        const trackEnd = pos + trackLen;
+
+        let tick = 0;
+        let runningStatus = 0;
+        const activeNotes = new Map();
+
+        while (pos < trackEnd && pos < data.byteLength) {
+          const delta = readVarLen();
+          tick += delta;
+
+          let statusByte = data.getUint8(pos);
+          if (statusByte < 0x80) {
+            statusByte = runningStatus;
+          } else {
+            pos++;
+            if (statusByte < 0xF0) runningStatus = statusByte;
+          }
+
+          if (statusByte === 0xFF) {
+            const metaType = data.getUint8(pos++);
+            const metaLen = readVarLen();
+            if (metaType === 0x51 && metaLen === 3) {
+              const microSecPerBeat = (data.getUint8(pos) << 16) | (data.getUint8(pos + 1) << 8) | data.getUint8(pos + 2);
+              bpm = Math.round(60000000 / microSecPerBeat) || 110;
+            } else if ((metaType === 0x05 || metaType === 0x01) && metaLen > 0) {
+              let txt = '';
+              for (let i = 0; i < metaLen && pos + i < data.byteLength; i++) {
+                const code = data.getUint8(pos + i);
+                if (code >= 32 && code <= 126) txt += String.fromCharCode(code);
+              }
+              txt = txt.replace(/^[@\\/]/, '').trim();
+              if (txt && !txt.startsWith('KMIDI') && !txt.startsWith('Soft Karaoke')) {
+                rawLyrics.push({ beat: tick / ticksPerBeat, text: txt + ' ' });
+              }
+            }
+            pos += metaLen;
+          } else if (statusByte === 0xF0 || statusByte === 0xF7) {
+            const sysLen = readVarLen();
+            pos += sysLen;
+          } else {
+            const eventType = statusByte & 0xF0;
+            const channel = statusByte & 0x0F;
+            if (eventType === 0x90 || eventType === 0x80) {
+              const note = data.getUint8(pos++);
+              const vel = data.getUint8(pos++);
+              if (channel !== 9) {
+                const key = `${channel}-${note}`;
+                if (eventType === 0x90 && vel > 0) {
+                  activeNotes.set(key, { startBeat: tick / ticksPerBeat, midi: note });
+                } else if (activeNotes.has(key)) {
+                  const started = activeNotes.get(key);
+                  const dur = Math.max(0.25, (tick / ticksPerBeat) - started.startBeat);
+                  rawNotes.push({ t: started.startBeat, d: dur, midi: started.midi });
+                  activeNotes.delete(key);
+                }
+              }
+            } else if (eventType === 0xC0 || eventType === 0xD0) {
+              pos += 1;
+            } else {
+              pos += 2;
+            }
+          }
+        }
+        pos = trackEnd;
+      }
+
+      if (rawNotes.length === 0) {
+        throw new Error('No playable piano notes found in this MIDI file.');
+      }
+
+      rawNotes.sort((a, b) => a.t - b.t);
+      const minBeat = rawNotes[0].t;
+      rawNotes.forEach(n => { n.t = Math.round((n.t - minBeat) * 8) / 8; });
+      rawLyrics.forEach(l => { l.beat = Math.max(0, Math.round((l.beat - minBeat) * 8) / 8); });
+
+      const trimmedNotes = rawNotes.filter(n => n.t <= 96);
+
+      const stepMap = new Map();
+      trimmedNotes.forEach(n => {
+        const key = n.t.toFixed(3);
+        if (!stepMap.has(key)) {
+          stepMap.set(key, { t: n.t, d: n.d, notes: [] });
+        }
+        const st = stepMap.get(key);
+        if (!st.notes.includes(n.midi)) st.notes.push(n.midi);
+        st.d = Math.max(st.d, Math.min(2.5, n.d));
+      });
+
+      const steps = Array.from(stepMap.values()).sort((a, b) => a.t - b.t);
+
+      const lyricLines = [];
+      if (rawLyrics.length > 0) {
+        let currentLine = '';
+        rawLyrics.forEach((lyr, idx) => {
+          currentLine += lyr.text;
+          if (currentLine.length >= 34 || idx === rawLyrics.length - 1) {
+            lyricLines.push(currentLine.trim());
+            currentLine = '';
+          }
+        });
+      }
+
+      steps.forEach((st, idx) => {
+        if (rawLyrics.length > 0) {
+          const match = rawLyrics.find(l => Math.abs(l.beat - st.t) <= 0.35);
+          st.lyric = match ? match.text : '';
+          st.line = Math.min(lyricLines.length - 1, Math.floor((idx / steps.length) * lyricLines.length));
+        } else {
+          st.lyric = '';
+          st.line = 0;
+        }
+      });
+
+      const easy = steps.map(st => {
+        const topNote = Math.max(...st.notes);
+        let folded = 60 + ((topNote - 60) % 12 + 12) % 12;
+        if (isBlackKey(folded)) folded -= 1;
+        return { t: st.t, d: st.d, rh: [folded], lh: [], lyric: st.lyric, line: st.line };
+      });
+
+      const medium = steps.map(st => {
+        const sorted = [...st.notes].sort((a, b) => a - b);
+        const top = sorted[sorted.length - 1];
+        const rhNote = 60 + ((top - 60) % 12 + 12) % 12;
+        const lhNotes = [];
+        if (sorted.length > 1) {
+          const low = sorted[0];
+          const lhFolded = 48 + ((low - 48) % 12 + 12) % 12;
+          lhNotes.push(lhFolded);
+        }
+        return { t: st.t, d: st.d, rh: [rhNote], lh: lhNotes, lyric: st.lyric, line: st.line };
+      });
+
+      const advanced = steps.map(st => {
+        const clamped = st.notes.map(m => {
+          while (m < 48) m += 12;
+          while (m > 84) m -= 12;
+          return m;
+        });
+        const unique = Array.from(new Set(clamped)).sort((a, b) => a - b);
+        const rh = unique.filter(m => m >= 60).slice(0, 3);
+        const lh = unique.filter(m => m < 60).slice(0, 2);
+        if (rh.length === 0 && lh.length > 0) rh.push(lh.pop());
+        return { t: st.t, d: st.d, rh, lh, lyric: st.lyric, line: st.line };
+      });
+
+      return {
+        id: 'local-' + Date.now(),
+        title: formatFileNameToSongTitle(fileName),
+        source: 'NavaPiano Folder (.MID)',
+        bpm: Math.max(70, Math.min(160, bpm)),
+        lyricLines,
+        arrangements: { easy, medium, advanced }
+      };
+    }
+
+    function createSampleFurEliseMidiBuffer() {
+      const notes = [
+        76, 75, 76, 75, 76, 71, 74, 72, 69,
+        60, 64, 69, 71,
+        64, 68, 71, 72,
+        64, 76, 75, 76, 75, 76, 71, 74, 72, 69
+      ];
+      const trackEvents = [];
+      trackEvents.push(0x00, 0xFF, 0x51, 0x03, 0x07, 0xF6, 0x0B);
+
+      notes.forEach((midi, idx) => {
+        const dur = (idx === 8 || idx === 12 || idx === 16 || idx === notes.length - 1) ? 0x60 : 0x30;
+        trackEvents.push(0x00, 0x90, midi, 0x64);
+        trackEvents.push(dur, 0x80, midi, 0x00);
+      });
+      trackEvents.push(0x00, 0xFF, 0x2F, 0x00);
+
+      const header = [
+        0x4D, 0x54, 0x68, 0x64,
+        0x00, 0x00, 0x00, 0x06,
+        0x00, 0x00,
+        0x00, 0x01,
+        0x00, 0x60
+      ];
+      const len = trackEvents.length;
+      const trkHeader = [
+        0x4D, 0x54, 0x72, 0x6B,
+        (len >> 24) & 0xff, (len >> 16) & 0xff, (len >> 8) & 0xff, len & 0xff
+      ];
+
+      return new Uint8Array([...header, ...trkHeader, ...trackEvents]).buffer;
+    }
+
+    // -------------------- 5. PROFILES, RANKS & PERSISTENT STORAGE --------------------
+    const FOLDER_STORAGE_KEY = 'navapiano_ipad_folder_v1';
+    const PROFILES_STORAGE_KEY = 'navapiano_user_profiles_v1';
+    const MAX_PROFILES = 9;
+
+    const RANKS = [
+      { minStars: 0, title: 'Rookie Pianist' },
+      { minStars: 3, title: 'Rising Musician' },
+      { minStars: 8, title: 'Melody Maker' },
+      { minStars: 15, title: 'Stage Performer' },
+      { minStars: 25, title: 'NavaPiano Virtuoso' }
+    ];
+
+    function getRankInfo(stars) {
+      let current = RANKS[0];
+      let next = null;
+      for (let i = 0; i < RANKS.length; i++) {
+        if (stars >= RANKS[i].minStars) {
+          current = RANKS[i];
+          next = RANKS[i + 1] || null;
+        }
+      }
+      return { current, next };
+    }
+
+    function loadSavedSongs() {
+      try {
+        const raw = localStorage.getItem(FOLDER_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveSongsToFolder(songs) {
+      try {
+        localStorage.setItem(FOLDER_STORAGE_KEY, JSON.stringify(songs));
+      } catch (e) {
+        showToast('Browser storage limit reached.');
+      }
+    }
+
+    function loadProfiles() {
+      try {
+        const raw = localStorage.getItem(PROFILES_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveProfiles(profiles) {
+      try {
+        localStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(profiles));
+      } catch (e) {}
+    }
+
+    // -------------------- 6. APPLICATION STATE --------------------
+    const MASTER_OVERRIDE_CODE = '9999';
+
+    const state = {
+      profiles: loadProfiles(),
+      activeProfileId: null,
+      pendingDeleteProfileId: null,
+      masterOverrideUnlocked: false,
+      savedSongs: loadSavedSongs(),
+      pendingParsedSong: null, // Holds parsed MIDI awaiting user custom Song Name confirmation
+      currentSongId: 'builtin-twinkle',
+      difficulty: 'easy',        // 'easy' | 'medium' | 'advanced'
+      mode: 'learn',             // 'learn' | 'challenge' | 'self-play'
+      handIsolation: 'both',     // 'both' | 'rh' | 'lh'
+      tempoMult: 1.0,
+      showKeyLabels: true,
+      metronomeOn: false,
+      lastMetronomeBeat: -1,
+      loopEnabled: false,
+      loopStartBeat: 0,
+      loopEndBeat: 8,
+      isPlaying: false,
+      currentBeat: 0,
+      currentStepIndex: 0,
+      learnCompletedNotes: new Set(),
+      streak: 0,
+      challengeAttempts: 0,
+      challengeHits: 0,
+      advancedBaseOctave: 3,
+      lastFrameTime: null,
+      keyElements: new Map(),
+      activeGuideRh: new Set(),
+      activeGuideLh: new Set()
+    };
+
+    function getActiveProfile() {
+      return state.profiles.find(p => p.id === state.activeProfileId) || null;
+    }
+
+    function getAllSongs() {
+      return [...BUILTIN_SONGS, ...state.savedSongs];
+    }
+
+    function getCurrentSong() {
+      return getAllSongs().find(s => s.id === state.currentSongId) || BUILTIN_SONGS[0];
+    }
+
+    function getCurrentSteps() {
+      const song = getCurrentSong();
+      return song.arrangements[state.difficulty] || song.arrangements.easy;
+    }
+
+    function getDifficultyStars(diff) {
+      if (diff === 'easy') return 1;
+      if (diff === 'medium') return 2;
+      return 5;
+    }
+
+    // -------------------- 7. PROFILE & REPERTOIRE UI --------------------
+    function renderProfilesGrid() {
+      const grid = document.getElementById('profilesGrid');
+      const counter = document.getElementById('profileSlotCounter');
+      const createBox = document.getElementById('createProfileBox');
+      const limitWarn = document.getElementById('profileLimitWarning');
+
+      counter.textContent = `${state.profiles.length} / ${MAX_PROFILES} Slots Used`;
+      grid.innerHTML = '';
+
+      state.profiles.forEach(prof => {
+        const rank = getRankInfo(prof.stars || 0).current.title;
+        const masteredCount = Object.keys(prof.mastered || {}).length;
+        const hasPin = Boolean(prof.pin);
+
+        const card = document.createElement('div');
+        card.className = 'bg-slate-900 hover:bg-slate-800/90 border border-slate-700 hover:border-amber-400 rounded-2xl p-3.5 flex items-center justify-between gap-2 transition cursor-pointer group';
+        card.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0 flex-1" data-select-profile="${prof.id}">
+            <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-2xl shrink-0">
+              ${escapeHtml(prof.avatar || '🎹')}
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-sm font-black text-white truncate group-hover:text-amber-300">${escapeHtml(prof.name)}</span>
+                ${hasPin ? '<span title="PIN Protected" class="text-xs text-amber-300 shrink-0">🔒</span>' : ''}
+              </div>
+              <div class="text-[11px] font-bold text-amber-400">★ ${prof.stars || 0} • ${escapeHtml(rank)}</div>
+              <div class="text-[10px] text-slate-400">${masteredCount} song${masteredCount === 1 ? '' : 's'} in memory</div>
+            </div>
+          </div>
+          <button data-delete-profile="${prof.id}" title="${hasPin ? 'Enter PIN to Delete Profile' : 'Delete Profile Slot'}"
+            class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-400 hover:text-white text-xs font-bold flex items-center justify-center shrink-0 cursor-pointer">
+            ✕
+          </button>
+        `;
+        grid.appendChild(card);
+      });
+
+      // Empty placeholder slots for visual clarity
+      for (let i = state.profiles.length; i < MAX_PROFILES; i++) {
+        const emptySlot = document.createElement('div');
+        emptySlot.className = 'border border-dashed border-slate-800 rounded-2xl p-3.5 flex items-center gap-3 opacity-50';
+        emptySlot.innerHTML = `
+          <div class="w-11 h-11 rounded-2xl bg-slate-900 flex items-center justify-center text-slate-600 font-bold text-sm">+</div>
+          <div class="text-xs font-semibold text-slate-500">Empty Slot #${i + 1}</div>
+        `;
+        grid.appendChild(emptySlot);
+      }
+
+      if (state.profiles.length >= MAX_PROFILES) {
+        createBox.classList.add('hidden');
+        limitWarn.classList.remove('hidden');
+      } else {
+        createBox.classList.remove('hidden');
+        limitWarn.classList.add('hidden');
+      }
+
+      grid.querySelectorAll('[data-select-profile]').forEach(el => {
+        el.addEventListener('click', () => activateProfile(el.dataset.selectProfile));
+      });
+
+      grid.querySelectorAll('[data-delete-profile]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          requestDeleteProfile(btn.dataset.deleteProfile);
+        });
+      });
+    }
+
+    function executeProfileDeletion(profileId) {
+      const target = state.profiles.find(p => p.id === profileId);
+      if (!target) return;
+
+      state.profiles = state.profiles.filter(p => p.id !== profileId);
+      saveProfiles(state.profiles);
+
+      if (state.activeProfileId === profileId) {
+        state.activeProfileId = null;
+        if (state.profiles.length > 0) {
+          activateProfile(state.profiles[0].id);
+        } else {
+          document.getElementById('profileStartupModal').classList.remove('hidden');
+        }
+      }
+
+      renderProfilesGrid();
+      renderSettingsProfilesList();
+      showToast(`Removed profile "${target.name}".`);
+    }
+
+    function requestDeleteProfile(profileId) {
+      const target = state.profiles.find(p => p.id === profileId);
+      if (!target) return;
+
+      // Master override code "9999" unlocked in Settings allows removing any profile without PIN
+      if (state.masterOverrideUnlocked) {
+        executeProfileDeletion(profileId);
+        return;
+      }
+
+      // If profile has a 4-digit PIN set, prompt for that PIN before deleting
+      if (target.pin && /^\d{4}$/.test(target.pin)) {
+        state.pendingDeleteProfileId = profileId;
+        document.getElementById('pinVerifySubtitle').textContent =
+          `Profile "${target.name}" has a 4-digit PIN. Enter it to delete this profile.`;
+        const pinInput = document.getElementById('pinVerifyInput');
+        const errEl = document.getElementById('pinVerifyError');
+        pinInput.value = '';
+        errEl.classList.add('hidden');
+        document.getElementById('pinVerifyModal').classList.remove('hidden');
+        setTimeout(() => pinInput.focus(), 40);
+        return;
+      }
+
+      executeProfileDeletion(profileId);
+    }
+
+    function renderSettingsProfilesList() {
+      const list = document.getElementById('settingsProfilesList');
+      const clearAllBtn = document.getElementById('masterClearAllProfilesBtn');
+      const statusBadge = document.getElementById('masterOverrideStatusBadge');
+
+      if (!list || !clearAllBtn || !statusBadge) return;
+
+      if (state.masterOverrideUnlocked) {
+        statusBadge.textContent = 'Master 9999 Active';
+        statusBadge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        clearAllBtn.disabled = state.profiles.length === 0;
+      } else {
+        statusBadge.textContent = 'Locked';
+        statusBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700';
+        clearAllBtn.disabled = true;
+      }
+
+      list.innerHTML = '';
+      if (state.profiles.length === 0) {
+        list.innerHTML = '<div class="text-xs text-slate-400 py-2">No profiles exist right now.</div>';
+        return;
+      }
+
+      state.profiles.forEach(prof => {
+        const row = document.createElement('div');
+        row.className = 'bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between gap-2';
+        const pinLabel = prof.pin ? '🔒 PIN Set' : '🔓 No PIN';
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-lg">${escapeHtml(prof.avatar || '🎹')}</span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-white truncate">${escapeHtml(prof.name)}</div>
+              <div class="text-[10px] text-slate-400">${pinLabel} • ★ ${prof.stars || 0}</div>
+            </div>
+          </div>
+          <button data-settings-remove="${prof.id}"
+            class="bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 text-[11px] font-bold px-2.5 py-1 rounded-lg transition cursor-pointer shrink-0">
+            ${state.masterOverrideUnlocked ? 'Remove (9999)' : (prof.pin ? 'Verify PIN' : 'Remove')}
+          </button>
+        `;
+        list.appendChild(row);
+      });
+
+      list.querySelectorAll('[data-settings-remove]').forEach(btn => {
+        btn.addEventListener('click', () => requestDeleteProfile(btn.dataset.settingsRemove));
+      });
+    }
+
+    function activateProfile(profileId) {
+      const prof = state.profiles.find(p => p.id === profileId);
+      if (!prof) return;
+
+      state.activeProfileId = prof.id;
+      document.getElementById('profileStartupModal').classList.add('hidden');
+      updateHeaderProfileUI();
+      populateSongDropdown();
+
+      // Show one-time welcome banner only on first login
+      const welcomeBanner = document.getElementById('firstTimeWelcomeBanner');
+      if (!prof.welcomed) {
+        document.getElementById('welcomeUserName').textContent = prof.name;
+        welcomeBanner.classList.remove('hidden');
+        prof.welcomed = true;
+        saveProfiles(state.profiles);
+      } else {
+        welcomeBanner.classList.add('hidden');
+      }
+
+      resetPlayback();
+      showToast(`Welcome back, ${prof.name}!`);
+    }
+
+    function updateHeaderProfileUI() {
+      const prof = getActiveProfile();
+      if (!prof) return;
+
+      const stars = prof.stars || 0;
+      const rank = getRankInfo(stars).current.title;
+
+      document.getElementById('headerAvatar').textContent = prof.avatar || '🎹';
+      document.getElementById('headerProfileName').textContent = prof.name;
+      document.getElementById('headerStarCount').textContent = stars;
+      document.getElementById('headerStarCountMobile').textContent = stars;
+      document.getElementById('headerRankTitle').textContent = rank;
+    }
+
+    function openRepertoireModal() {
+      const prof = getActiveProfile();
+      if (!prof) return;
+
+      const stars = prof.stars || 0;
+      const { current, next } = getRankInfo(stars);
+
+      document.getElementById('repAvatar').textContent = prof.avatar || '🎹';
+      document.getElementById('repUserName').textContent = prof.name;
+      document.getElementById('repRankBadge').textContent = current.title;
+      document.getElementById('repTotalStars').textContent = `${stars} ★`;
+      document.getElementById('repCurrentRankLabel').textContent = `Current Rank: ${current.title}`;
+
+      if (next) {
+        const span = next.minStars - current.minStars;
+        const pct = Math.min(100, Math.round(((stars - current.minStars) / span) * 100));
+        document.getElementById('repNextRankLabel').textContent = `Next: ${next.title} (${next.minStars} ★)`;
+        document.getElementById('repRankProgressBar').style.width = `${pct}%`;
+      } else {
+        document.getElementById('repNextRankLabel').textContent = 'Max Virtuoso Rank Reached!';
+        document.getElementById('repRankProgressBar').style.width = '100%';
+      }
+
+      const list = document.getElementById('masteredSongsList');
+      list.innerHTML = '';
+      const entries = Object.values(prof.mastered || {});
+
+      if (entries.length === 0) {
+        list.innerHTML = `
+          <div class="bg-slate-900/80 border border-dashed border-slate-700 rounded-2xl p-6 text-center text-xs text-slate-400">
+            No songs in your Repertoire Memory yet! Practice a song in <strong>Learn Mode</strong>, then switch to <strong>★ Challenge Mode</strong> (unlit keys) to earn stars.
+          </div>
+        `;
+      } else {
+        entries.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'bg-slate-900 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2';
+          const badgeEasy = item.easy ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px]">Easy 1★</span>' : '';
+          const badgeMed = item.medium ? '<span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold text-[10px]">Med 2★</span>' : '';
+          const badgeAdv = item.advanced ? '<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold text-[10px]">Adv 5★</span>' : '';
+
+          row.innerHTML = `
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-white truncate">🎵 ${escapeHtml(item.title)}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Best Accuracy: <strong class="text-emerald-400">${item.bestAccuracy || 100}%</strong></div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              ${badgeEasy}${badgeMed}${badgeAdv}
+            </div>
+          `;
+          list.appendChild(row);
+        });
+      }
+
+      document.getElementById('repertoireModal').classList.remove('hidden');
+    }
+
+    function recordChallengeCompletion(accuracyPct) {
+      const prof = getActiveProfile();
+      const song = getCurrentSong();
+      const diff = state.difficulty;
+      const earnedStars = getDifficultyStars(diff);
+
+      let newlyEarned = 0;
+      if (prof) {
+        if (!prof.mastered) prof.mastered = {};
+        if (!prof.mastered[song.id]) {
+          prof.mastered[song.id] = { title: song.title, bestAccuracy: accuracyPct };
+        }
+        prof.mastered[song.id].title = song.title;
+        prof.mastered[song.id].bestAccuracy = Math.max(prof.mastered[song.id].bestAccuracy || 0, accuracyPct);
+
+        if (!prof.mastered[song.id][diff]) {
+          prof.mastered[song.id][diff] = true;
+          prof.stars = (prof.stars || 0) + earnedStars;
+          newlyEarned = earnedStars;
+        }
+        saveProfiles(state.profiles);
+        updateHeaderProfileUI();
+        populateSongDropdown();
+      }
+
+      const rankTitle = prof ? getRankInfo(prof.stars || 0).current.title : 'Pianist';
+      document.getElementById('victorySubtitle').textContent = `You played "${song.title}" (${diff.toUpperCase()}) from memory!`;
+      document.getElementById('victoryStarsEarned').textContent = newlyEarned > 0
+        ? `+${newlyEarned} ★ Earned!`
+        : `★ ${earnedStars} Mastered (Already Collected)`;
+      document.getElementById('victoryAccuracyText').textContent = `Accuracy: ${accuracyPct}% • Added to Repertoire Memory`;
+      document.getElementById('victoryRankText').textContent = `Current Rank: ${rankTitle}`;
+      document.getElementById('victoryModal').classList.remove('hidden');
+    }
+
+    // -------------------- 8. KEYBOARD RENDERING & INTERACTION --------------------
+    function getVisibleMidiRange() {
+      if (state.difficulty === 'easy') {
+        return { startMidi: 60, endMidi: 72 }; // C4 to C5 (1 Octave)
+      }
+      if (state.difficulty === 'medium') {
+        return { startMidi: 48, endMidi: 72 }; // C3 to C5 (2 Octaves)
+      }
+      const start = state.advancedBaseOctave * 12 + 12;
+      return { startMidi: start, endMidi: start + 36 }; // 3 Octaves
+    }
+
+    function renderKeyboard() {
+      const whiteLayer = document.getElementById('whiteKeysLayer');
+      const blackLayer = document.getElementById('blackKeysLayer');
+      const octaveBar = document.getElementById('octaveBar');
+      const rangeLabel = document.getElementById('rangeLabel');
+      const diffStaffTag = document.getElementById('difficultyStaffTag');
+      const handGroup = document.getElementById('handIsolationGroup');
+
+      whiteLayer.innerHTML = '';
+      blackLayer.innerHTML = '';
+      state.keyElements.clear();
+
+      const { startMidi, endMidi } = getVisibleMidiRange();
+
+      if (state.difficulty === 'easy') {
+        octaveBar.classList.add('hidden');
+        octaveBar.classList.remove('flex');
+        diffStaffTag.textContent = '1 OCTAVE • WHITE KEYS';
+        diffStaffTag.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white';
+        handGroup.classList.add('hidden');
+        handGroup.classList.remove('flex');
+      } else if (state.difficulty === 'medium') {
+        octaveBar.classList.add('hidden');
+        octaveBar.classList.remove('flex');
+        diffStaffTag.textContent = '2 OCTAVES • RH + LH';
+        diffStaffTag.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-600 text-white';
+        handGroup.classList.remove('hidden');
+        handGroup.classList.add('flex');
+      } else {
+        octaveBar.classList.remove('hidden');
+        octaveBar.classList.add('flex');
+        rangeLabel.textContent = `${midiToNoteName(startMidi)} – ${midiToNoteName(endMidi)} (3 Octaves)`;
+        diffStaffTag.textContent = '3 OCTAVES • FULL';
+        diffStaffTag.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-600 text-white';
+        handGroup.classList.remove('hidden');
+        handGroup.classList.add('flex');
+      }
+
+      const whiteMidis = [];
+      for (let m = startMidi; m <= endMidi; m++) {
+        if (!isBlackKey(m)) whiteMidis.push(m);
+      }
+
+      const totalWhites = whiteMidis.length;
+      const whiteLabelSize = totalWhites <= 8
+        ? 'text-2xl sm:text-4xl'
+        : totalWhites <= 15
+          ? 'text-lg sm:text-2xl'
+          : 'text-sm sm:text-lg';
+
+      const blackLabelSize = totalWhites <= 8
+        ? 'text-sm sm:text-lg'
+        : totalWhites <= 15
+          ? 'text-xs sm:text-sm'
+          : 'text-[10px] sm:text-xs';
+
+      // Render White Keys
+      whiteMidis.forEach((midi) => {
+        const keyEl = document.createElement('div');
+        keyEl.className = 'white-key';
+        keyEl.dataset.midi = midi;
+
+        const badge = document.createElement('span');
+        badge.className = 'key-press-badge hidden';
+        badge.textContent = 'PRESS';
+        keyEl.appendChild(badge);
+
+        const finger = document.createElement('span');
+        finger.className = 'finger-hint hidden';
+        keyEl.appendChild(finger);
+
+        const label = document.createElement('span');
+        label.className = `key-label ${whiteLabelSize} font-black tracking-tight pointer-events-none leading-none ${
+          midi === 60 ? 'text-amber-600' : 'text-slate-800'
+        } ${state.showKeyLabels ? '' : 'opacity-0'}`;
+        label.textContent = midi === 60 ? 'C4' : NOTE_NAMES[midi % 12];
+        keyEl.appendChild(label);
+
+        attachKeyListeners(keyEl, midi);
+        whiteLayer.appendChild(keyEl);
+        state.keyElements.set(midi, keyEl);
+      });
+
+      // Render Black Keys (Minimized & non-clickable in Easy Mode)
+      const whiteWidthPct = 100 / totalWhites;
+      const isEasyMode = state.difficulty === 'easy';
+      const blackWidthPct = whiteWidthPct * (isEasyMode ? 0.34 : 0.62);
+
+      for (let m = startMidi; m < endMidi; m++) {
+        if (isBlackKey(m)) {
+          const leftWhiteIdx = whiteMidis.indexOf(m - 1);
+          if (leftWhiteIdx !== -1) {
+            const keyEl = document.createElement('div');
+            keyEl.className = `black-key ${isEasyMode ? 'easy-locked' : ''}`;
+            keyEl.dataset.midi = m;
+
+            const leftPct = (leftWhiteIdx + 1) * whiteWidthPct - (blackWidthPct / 2);
+            keyEl.style.left = `${leftPct}%`;
+            keyEl.style.width = `${blackWidthPct}%`;
+
+            const badge = document.createElement('span');
+            badge.className = 'key-press-badge hidden';
+            badge.textContent = 'PRESS';
+            keyEl.appendChild(badge);
+
+            const finger = document.createElement('span');
+            finger.className = 'finger-hint hidden';
+            keyEl.appendChild(finger);
+
+            const label = document.createElement('span');
+            label.className = `key-label ${blackLabelSize} font-black text-white pointer-events-none leading-none ${
+              state.showKeyLabels && !isEasyMode ? '' : 'opacity-0'
+            }`;
+            label.textContent = NOTE_NAMES[m % 12];
+            keyEl.appendChild(label);
+
+            if (!isEasyMode) {
+              attachKeyListeners(keyEl, m);
+            }
+            blackLayer.appendChild(keyEl);
+            state.keyElements.set(m, keyEl);
+          }
+        }
+      }
+
+      syncKeyHighlights();
+    }
+
+    function attachKeyListeners(el, midi) {
+      const triggerDown = (e) => {
+        e.preventDefault();
+        el.classList.add('user-pressed');
+        handleUserPlayNote(midi);
+      };
+
+      const triggerUp = (e) => {
+        e.preventDefault();
+        el.classList.remove('user-pressed');
+      };
+
+      el.addEventListener('mousedown', triggerDown);
+      el.addEventListener('mouseup', triggerUp);
+      el.addEventListener('mouseleave', triggerUp);
+      el.addEventListener('touchstart', triggerDown, { passive: false });
+      el.addEventListener('touchend', triggerUp, { passive: false });
+    }
+
+    const PC_KEY_MAP = {
+      'a': 60, 'w': 61, 's': 62, 'e': 63, 'd': 64,
+      'f': 65, 't': 66, 'g': 67, 'y': 68, 'h': 69,
+      'u': 70, 'j': 71, 'k': 72
+    };
+
+    window.addEventListener('keydown', (e) => {
+      if (e.repeat || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      const midi = PC_KEY_MAP[e.key.toLowerCase()];
+      if (midi !== undefined) {
+        if (state.difficulty === 'easy' && isBlackKey(midi)) return;
+        const el = state.keyElements.get(midi);
+        if (el) el.classList.add('user-pressed');
+        handleUserPlayNote(midi);
+      } else if (e.code === 'Space') {
+        e.preventDefault();
+        togglePlayPause();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      const midi = PC_KEY_MAP[e.key.toLowerCase()];
+      if (midi !== undefined) {
+        const el = state.keyElements.get(midi);
+        if (el) el.classList.remove('user-pressed');
+      }
+    });
+
+    // -------------------- 9. LEARN MODE, CHALLENGE MODE & SELF-PLAY LOGIC --------------------
+    function getActiveStepNotes(step) {
+      if (!step) return { userNotes: [], autoNotes: [] };
+      if (state.difficulty === 'easy' || state.handIsolation === 'both') {
+        return { userNotes: [...step.rh, ...step.lh], autoNotes: [] };
+      }
+      if (state.handIsolation === 'rh') {
+        return { userNotes: [...step.rh], autoNotes: [...step.lh] };
+      }
+      return { userNotes: [...step.lh], autoNotes: [...step.rh] };
+    }
+
+    function handleUserPlayNote(midi) {
+      synth.playNote(midi, 0.65, 0.9);
+
+      if (state.mode !== 'learn' && state.mode !== 'challenge') return;
+
+      state.isPlaying = true;
+      updateTransportUI();
+
+      const steps = getCurrentSteps();
+      if (state.currentStepIndex >= steps.length) return;
+
+      const currentStep = steps[state.currentStepIndex];
+      const { userNotes, autoNotes } = getActiveStepNotes(currentStep);
+      const requiredNotes = userNotes.length > 0 ? userNotes : [...currentStep.rh, ...currentStep.lh];
+
+      if (state.mode === 'challenge') {
+        state.challengeAttempts++;
+      }
+
+      if (requiredNotes.includes(midi)) {
+        state.streak++;
+        document.getElementById('streakCount').textContent = state.streak;
+
+        if (state.mode === 'challenge') {
+          state.challengeHits++;
+          updateChallengeAccuracyUI();
+        }
+
+        // Play isolated companion hand automatically on first note hit of step
+        if (state.learnCompletedNotes.size === 0 && autoNotes.length > 0) {
+          autoNotes.forEach(m => synth.playNote(m, 0.55, 0.65));
+        }
+
+        state.learnCompletedNotes.add(midi);
+
+        const allHit = requiredNotes.every(req => state.learnCompletedNotes.has(req));
+        if (allHit) {
+          state.learnCompletedNotes.clear();
+          state.currentStepIndex++;
+
+          // Handle A-B loop wraparound
+          if (state.loopEnabled && state.currentStepIndex < steps.length) {
+            if (steps[state.currentStepIndex].t >= state.loopEndBeat) {
+              const loopIdx = steps.findIndex(s => s.t >= state.loopStartBeat);
+              state.currentStepIndex = loopIdx >= 0 ? loopIdx : 0;
+            }
+          }
+
+          if (state.currentStepIndex < steps.length) {
+            state.currentBeat = steps[state.currentStepIndex].t;
+            prepareCurrentStepGuides();
+          } else {
+            // Reached end of song!
+            state.currentBeat = steps[steps.length - 1].t + steps[steps.length - 1].d;
+            state.isPlaying = false;
+            clearAllKeyGuides();
+            updateTransportUI();
+            updateLyricsDisplay();
+
+            if (state.mode === 'challenge') {
+              const acc = state.challengeAttempts > 0
+                ? Math.round((state.challengeHits / state.challengeAttempts) * 100)
+                : 100;
+              if (acc >= 80) {
+                recordChallengeCompletion(acc);
+              } else {
+                showToast(`Challenge finished at ${acc}% accuracy — reach 80%+ to earn stars!`);
+              }
+            } else {
+              showToast('🎉 Great job! Ready for ★ Challenge Mode to earn stars!');
+            }
+          }
+        } else {
+          syncKeyHighlights();
+        }
+      } else {
+        // Missed note
+        state.streak = 0;
+        document.getElementById('streakCount').textContent = '0';
+        if (state.mode === 'challenge') {
+          updateChallengeAccuracyUI();
+        }
+      }
+    }
+
+    function updateChallengeAccuracyUI() {
+      const acc = state.challengeAttempts > 0
+        ? Math.round((state.challengeHits / state.challengeAttempts) * 100)
+        : 100;
+      document.getElementById('challengeAccuracyVal').textContent = `${acc}%`;
+    }
+
+    function clearAllKeyGuides() {
+      state.activeGuideRh.clear();
+      state.activeGuideLh.clear();
+      state.keyElements.forEach(el => {
+        el.classList.remove('guide-rh', 'guide-lh', 'learn-pulse');
+        const badge = el.querySelector('.key-press-badge');
+        const finger = el.querySelector('.finger-hint');
+        if (badge) badge.classList.add('hidden');
+        if (finger) finger.classList.add('hidden');
+      });
+      document.getElementById('learnPromptBanner').classList.add('hidden');
+    }
+
+    function syncKeyHighlights() {
+      const isLearn = state.mode === 'learn';
+      const isChallenge = state.mode === 'challenge';
+
+      state.keyElements.forEach((el, midi) => {
+        el.classList.remove('guide-rh', 'guide-lh', 'learn-pulse');
+        const badge = el.querySelector('.key-press-badge');
+        const finger = el.querySelector('.finger-hint');
+        if (badge) badge.classList.add('hidden');
+        if (finger) finger.classList.add('hidden');
+
+        // Challenge mode leaves keys completely unlit so user plays from memory!
+        if (isChallenge) return;
+
+        if (state.activeGuideRh.has(midi) && !state.learnCompletedNotes.has(midi)) {
+          el.classList.add('guide-rh');
+          if (isLearn) {
+            el.classList.add('learn-pulse');
+            if (badge) badge.classList.remove('hidden');
+            if (finger) {
+              finger.textContent = suggestFingerNumber(midi, false);
+              finger.classList.remove('hidden');
+            }
+          }
+        } else if (state.activeGuideLh.has(midi) && !state.learnCompletedNotes.has(midi)) {
+          el.classList.add('guide-lh');
+          if (isLearn) {
+            el.classList.add('learn-pulse');
+            if (badge) badge.classList.remove('hidden');
+            if (finger) {
+              finger.textContent = suggestFingerNumber(midi, true);
+              finger.classList.remove('hidden');
+            }
+          }
+        }
+      });
+    }
+
+    function prepareCurrentStepGuides() {
+      const steps = getCurrentSteps();
+      clearAllKeyGuides();
+
+      if (state.currentStepIndex >= steps.length) return;
+      const step = steps[state.currentStepIndex];
+
+      // Auto-shift octave in Advanced mode if needed
+      if (state.difficulty === 'advanced') {
+        const allStepNotes = [...step.rh, ...step.lh];
+        const minNote = Math.min(...allStepNotes);
+        const maxNote = Math.max(...allStepNotes);
+        const { startMidi, endMidi } = getVisibleMidiRange();
+        if (minNote < startMidi) {
+          state.advancedBaseOctave = Math.max(1, Math.floor(minNote / 12) - 1);
+          renderKeyboard();
+        } else if (maxNote > endMidi) {
+          state.advancedBaseOctave = Math.min(4, Math.floor((maxNote - 24) / 12));
+          renderKeyboard();
+        }
+      }
+
+      if (state.handIsolation === 'rh') {
+        step.rh.forEach(m => state.activeGuideRh.add(m));
+      } else if (state.handIsolation === 'lh') {
+        step.lh.forEach(m => state.activeGuideLh.add(m));
+      } else {
+        step.rh.forEach(m => state.activeGuideRh.add(m));
+        step.lh.forEach(m => state.activeGuideLh.add(m));
+      }
+
+      syncKeyHighlights();
+      updateLyricsDisplay();
+
+      const learnBanner = document.getElementById('learnPromptBanner');
+      const challengeBanner = document.getElementById('challengePromptBanner');
+
+      if (state.mode === 'learn') {
+        challengeBanner.classList.add('hidden');
+        const namesEl = document.getElementById('learnTargetNoteNames');
+        const activeNotes = [...state.activeGuideRh, ...state.activeGuideLh];
+        const names = (activeNotes.length > 0 ? activeNotes : [...step.rh, ...step.lh])
+          .map(midiToNoteName)
+          .join(' + ');
+        namesEl.textContent = names;
+        learnBanner.classList.remove('hidden');
+      } else if (state.mode === 'challenge') {
+        learnBanner.classList.add('hidden');
+        challengeBanner.classList.remove('hidden');
+      } else {
+        learnBanner.classList.add('hidden');
+        challengeBanner.classList.add('hidden');
+      }
+    }
+
+    function triggerStepAudio(step) {
+      const song = getCurrentSong();
+      const beatSec = 60 / (song.bpm * state.tempoMult);
+      const durSec = Math.max(0.25, step.d * beatSec * 0.92);
+
+      step.rh.forEach(m => synth.playNote(m, durSec, 0.92));
+      step.lh.forEach(m => synth.playNote(m, durSec, 0.68));
+    }
+
+    // -------------------- 10. SYNCHRONIZED LYRICS RENDERER --------------------
+    function updateLyricsDisplay() {
+      const song = getCurrentSong();
+      const steps = getCurrentSteps();
+      const activeEl = document.getElementById('lyricsActiveLine');
+      const nextEl = document.getElementById('lyricsNextLine');
+
+      if (!song.lyricLines || song.lyricLines.length === 0) {
+        activeEl.innerHTML = `<span class="text-slate-200 font-extrabold">♪ ${escapeHtml(song.title)}</span> <span class="text-xs text-slate-400 font-normal">(Instrumental)</span>`;
+        nextEl.textContent = `Difficulty: ${state.difficulty.toUpperCase()} • ${steps.length} steps`;
+        return;
+      }
+
+      const idx = Math.min(state.currentStepIndex, steps.length - 1);
+      const currentStep = steps[idx];
+      const lineIdx = currentStep ? currentStep.line : 0;
+
+      const lineSteps = steps
+        .map((st, i) => ({ ...st, i }))
+        .filter(st => st.line === lineIdx && st.lyric);
+
+      if (lineSteps.length > 0) {
+        const html = lineSteps.map(st => {
+          if (st.i === idx) {
+            return `<span class="text-amber-300 bg-rose-500/25 px-1.5 py-0.5 rounded-lg border-b-2 border-amber-400">${escapeHtml(st.lyric)}</span>`;
+          }
+          if (st.i < idx) {
+            return `<span class="text-slate-300">${escapeHtml(st.lyric)}</span>`;
+          }
+          return `<span class="text-slate-500">${escapeHtml(st.lyric)}</span>`;
+        }).join('');
+        activeEl.innerHTML = html;
+      } else {
+        activeEl.innerHTML = `<span class="text-white">${escapeHtml(song.lyricLines[lineIdx] || '')}</span>`;
+      }
+
+      const upcomingLine = song.lyricLines[lineIdx + 1];
+      nextEl.textContent = upcomingLine ? `Next: “${upcomingLine}”` : '♪ End of verse';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // -------------------- 11. COMPACT SCROLLING SHEET MUSIC CANVAS RENDERER --------------------
+    const canvas = document.getElementById('sheetCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeSheetCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeSheetCanvas);
+
+    function drawSheetMusic() {
+      const width = canvas.width / (window.devicePixelRatio || 1);
+      const height = canvas.height / (window.devicePixelRatio || 1);
+
+      ctx.clearRect(0, 0, width, height);
+
+      ctx.fillStyle = '#fdfcf8';
+      ctx.fillRect(0, 0, width, height);
+
+      const staffTop = height * 0.20;
+      const staffHeight = height * 0.44;
+      const lineSpacing = staffHeight / 4;
+      const halfStepPx = lineSpacing / 2;
+      const bottomLineY = staffTop + staffHeight;
+
+      const playheadX = Math.min(115, width * 0.16);
+      const pixelsPerBeat = 72; // Tight horizontal spacing so many upcoming notes stay visible
+
+      // Highlight A-B Loop region if enabled
+      if (state.loopEnabled) {
+        const lx1 = playheadX + (state.loopStartBeat - state.currentBeat) * pixelsPerBeat;
+        const lx2 = playheadX + (state.loopEndBeat - state.currentBeat) * pixelsPerBeat;
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.12)';
+        ctx.fillRect(lx1, 0, Math.max(0, lx2 - lx1), height);
+      }
+
+      // Draw 5 horizontal staff lines
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.25;
+      for (let i = 0; i < 5; i++) {
+        const y = staffTop + i * lineSpacing;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
+
+      // Measure bar lines every 4 beats
+      const steps = getCurrentSteps();
+      const maxBeat = steps.length > 0 ? steps[steps.length - 1].t + 8 : 32;
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1;
+      for (let b = 0; b <= maxBeat; b += 4) {
+        const x = playheadX + (b - state.currentBeat) * pixelsPerBeat;
+        if (x >= 0 && x <= width) {
+          ctx.beginPath();
+          ctx.moveTo(x, staffTop);
+          ctx.lineTo(x, bottomLineY);
+          ctx.stroke();
+        }
+      }
+
+      // Playhead Vertical Guide Line
+      ctx.strokeStyle = '#ff5a5f';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(playheadX, 10);
+      ctx.lineTo(playheadX, height - 10);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ff5a5f';
+      ctx.beginPath();
+      ctx.moveTo(playheadX - 6, 6);
+      ctx.lineTo(playheadX + 6, 6);
+      ctx.lineTo(playheadX, 14);
+      ctx.closePath();
+      ctx.fill();
+
+      // Draw Notes
+      steps.forEach((step, idx) => {
+        const x = playheadX + (step.t - state.currentBeat) * pixelsPerBeat;
+        if (x < -40 || x > width + 60) return;
+
+        const isCurrent = idx === state.currentStepIndex;
+        const isPast = idx < state.currentStepIndex;
+
+        step.rh.forEach(midi => {
+          drawSingleNote(x, midi, '#ff5a5f', isCurrent, isPast, bottomLineY, halfStepPx);
+        });
+
+        step.lh.forEach(midi => {
+          drawSingleNote(x, midi, '#3b82f6', isCurrent, isPast, bottomLineY, halfStepPx);
+        });
+
+        const topMidi = step.rh[0] || step.lh[0];
+        if (topMidi !== undefined) {
+          ctx.font = isCurrent ? '900 14px JetBrains Mono, monospace' : '700 12px JetBrains Mono, monospace';
+          ctx.fillStyle = isCurrent ? '#e11d48' : '#334155';
+          ctx.textAlign = 'center';
+          ctx.fillText(NOTE_NAMES[topMidi % 12], x, bottomLineY + lineSpacing * 1.45);
+        }
+
+        if (step.lyric) {
+          ctx.font = isCurrent ? '900 14px Inter, sans-serif' : '700 12px Inter, sans-serif';
+          ctx.fillStyle = isCurrent ? '#b45309' : '#1e293b';
+          ctx.textAlign = 'center';
+          ctx.fillText(step.lyric.trim(), x, height - 7);
+        }
+      });
+    }
+
+    function drawSingleNote(x, midi, baseColor, isCurrent, isPast, bottomLineY, halfStepPx) {
+      const stepOffset = midiToStaffStep(midi);
+      const y = bottomLineY - stepOffset * halfStepPx;
+
+      ctx.save();
+      ctx.globalAlpha = isPast ? 0.35 : 1.0;
+
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.4;
+      if (stepOffset <= -2) {
+        for (let s = -2; s >= stepOffset; s -= 2) {
+          const ly = bottomLineY - s * halfStepPx;
+          ctx.beginPath();
+          ctx.moveTo(x - 10, ly);
+          ctx.lineTo(x + 10, ly);
+          ctx.stroke();
+        }
+      } else if (stepOffset >= 10) {
+        for (let s = 10; s <= stepOffset; s += 2) {
+          const ly = bottomLineY - s * halfStepPx;
+          ctx.beginPath();
+          ctx.moveTo(x - 10, ly);
+          ctx.lineTo(x + 10, ly);
+          ctx.stroke();
+        }
+      }
+
+      if (isCurrent) {
+        ctx.fillStyle = baseColor + '33';
+        ctx.beginPath();
+        ctx.arc(x, y, 12, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = isCurrent ? '#e11d48' : baseColor;
+      ctx.beginPath();
+      ctx.ellipse(x, y, 6.4, 4.8, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = isCurrent ? '#e11d48' : baseColor;
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      if (stepOffset < 4) {
+        ctx.moveTo(x + 5.5, y);
+        ctx.lineTo(x + 5.5, y - 22);
+      } else {
+        ctx.moveTo(x - 5.5, y);
+        ctx.lineTo(x - 5.5, y + 22);
+      }
+      ctx.stroke();
+
+      if (isBlackKey(midi)) {
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'right';
+        ctx.fillText('♯', x - 8, y + 4);
+      }
+
+      ctx.restore();
+    }
+
+    // -------------------- 12. ANIMATION & PLAYBACK LOOP --------------------
+    function animationLoop(timestamp) {
+      if (!state.lastFrameTime) state.lastFrameTime = timestamp;
+      const dtSec = (timestamp - state.lastFrameTime) / 1000;
+      state.lastFrameTime = timestamp;
+
+      const song = getCurrentSong();
+      const steps = getCurrentSteps();
+
+      if (state.isPlaying && state.mode === 'self-play' && steps.length > 0) {
+        const beatsPerSec = (song.bpm * state.tempoMult) / 60;
+        state.currentBeat += dtSec * beatsPerSec;
+
+        // Metronome click on quarter-note beats
+        if (state.metronomeOn) {
+          const wholeBeat = Math.floor(state.currentBeat);
+          if (wholeBeat !== state.lastMetronomeBeat) {
+            state.lastMetronomeBeat = wholeBeat;
+            synth.playClick(wholeBeat % 4 === 0);
+          }
+        }
+
+        // Loop wraparound in Self-Play
+        if (state.loopEnabled && state.currentBeat >= state.loopEndBeat) {
+          state.currentBeat = state.loopStartBeat;
+          const loopIdx = steps.findIndex(s => s.t >= state.loopStartBeat);
+          state.currentStepIndex = loopIdx >= 0 ? loopIdx : 0;
+        }
+
+        if (state.currentStepIndex < steps.length) {
+          const step = steps[state.currentStepIndex];
+          if (state.currentBeat >= step.t) {
+            triggerStepAudio(step);
+            prepareCurrentStepGuides();
+            state.currentStepIndex++;
+          }
+        } else {
+          const lastStep = steps[steps.length - 1];
+          if (state.currentBeat >= lastStep.t + lastStep.d + 0.5) {
+            state.isPlaying = false;
+            clearAllKeyGuides();
+            updateTransportUI();
+            showToast('Self-Play complete! Try Learn Mode or ★ Challenge Mode.');
+          }
+        }
+      }
+
+      drawSheetMusic();
+      requestAnimationFrame(animationLoop);
+    }
+
+    // -------------------- 13. SONG DROPDOWN, FOLDER DRAWER & CUSTOM NAMING --------------------
+    function populateSongDropdown() {
+      const select = document.getElementById('songSelect');
+      select.innerHTML = '';
+
+      const prof = getActiveProfile();
+      const mastered = prof ? (prof.mastered || {}) : {};
+
+      const builtInGroup = document.createElement('optgroup');
+      builtInGroup.label = 'Built-in Songs (With Lyrics)';
+      BUILTIN_SONGS.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        const starMark = mastered[s.id] ? '★ ' : '♪ ';
+        opt.textContent = `${starMark}${s.title}`;
+        builtInGroup.appendChild(opt);
+      });
+      select.appendChild(builtInGroup);
+
+      if (state.savedSongs.length > 0) {
+        const folderGroup = document.createElement('optgroup');
+        folderGroup.label = 'On My iPad > NavaPiano';
+        state.savedSongs.forEach(s => {
+          const opt = document.createElement('option');
+          opt.value = s.id;
+          const starMark = mastered[s.id] ? '★ ' : '📁 ';
+          opt.textContent = `${starMark}${s.title}`;
+          folderGroup.appendChild(opt);
+        });
+        select.appendChild(folderGroup);
+      }
+
+      select.value = state.currentSongId;
+      document.getElementById('folderCountBadge').textContent = state.savedSongs.length;
+    }
+
+    function renderFolderDrawer() {
+      const list = document.getElementById('folderList');
+      list.innerHTML = '';
+
+      if (state.savedSongs.length === 0) {
+        list.innerHTML = `
+          <div class="text-center py-10 px-4 border border-dashed border-slate-700 rounded-2xl">
+            <div class="text-3xl mb-2">📂</div>
+            <div class="text-sm font-bold text-slate-200">NavaPiano Folder is Empty</div>
+            <p class="text-xs text-slate-400 mt-1">
+              Upload any <code class="text-amber-300">.mid</code> or <code class="text-amber-300">.kar</code> file, enter your custom Song Name, and save it permanently on your iPad.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      state.savedSongs.forEach(song => {
+        const card = document.createElement('div');
+        card.className = `p-3.5 rounded-xl border transition flex items-center justify-between gap-2 ${
+          song.id === state.currentSongId
+            ? 'bg-amber-500/15 border-amber-500/60'
+            : 'bg-slate-900 border-slate-800 hover:border-slate-700'
+        }`;
+
+        card.innerHTML = `
+          <div class="min-w-0 flex-1 cursor-pointer" data-load-id="${song.id}">
+            <div class="text-xs font-extrabold text-white truncate">${escapeHtml(song.title)}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">
+              ${song.arrangements.easy.length} notes • ${song.bpm} BPM • ${song.lyricLines.length > 0 ? 'Lyrics Included' : 'Instrumental'}
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button data-load-id="${song.id}" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] px-2.5 py-1.5 rounded-lg cursor-pointer">
+              Open
+            </button>
+            <button data-del-id="${song.id}" title="Delete from NavaPiano Folder" class="bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white font-bold text-[11px] px-2 py-1.5 rounded-lg cursor-pointer">
+              ✕
+            </button>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+
+      list.querySelectorAll('[data-load-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectSong(btn.dataset.loadId);
+          document.getElementById('folderDrawer').classList.add('hidden');
+        });
+      });
+
+      list.querySelectorAll('[data-del-id]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.delId;
+          state.savedSongs = state.savedSongs.filter(s => s.id !== id);
+          saveSongsToFolder(state.savedSongs);
+          if (state.currentSongId === id) {
+            state.currentSongId = BUILTIN_SONGS[0].id;
+            resetPlayback();
+          }
+          populateSongDropdown();
+          renderFolderDrawer();
+          showToast('Removed song from NavaPiano folder.');
+        });
+      });
+    }
+
+    function selectSong(id) {
+      state.currentSongId = id;
+      document.getElementById('songSelect').value = id;
+      resetPlayback();
+      const song = getCurrentSong();
+      showToast(`Loaded: ${song.title}`);
+    }
+
+    function resetPlayback() {
+      state.isPlaying = false;
+      state.currentBeat = 0;
+      state.currentStepIndex = 0;
+      state.learnCompletedNotes.clear();
+      state.streak = 0;
+      state.challengeAttempts = 0;
+      state.challengeHits = 0;
+      state.lastMetronomeBeat = -1;
+      document.getElementById('streakCount').textContent = '0';
+      updateChallengeAccuracyUI();
+      clearAllKeyGuides();
+      updateTransportUI();
+      updateLyricsDisplay();
+
+      if (state.mode === 'learn' || state.mode === 'challenge') {
+        prepareCurrentStepGuides();
+      }
+    }
+
+    function togglePlayPause() {
+      synth.ensureContext();
+      const steps = getCurrentSteps();
+
+      if (state.mode === 'learn' || state.mode === 'challenge') {
+        state.isPlaying = true;
+        if (state.currentStepIndex >= steps.length) {
+          state.currentStepIndex = 0;
+          state.currentBeat = 0;
+        }
+        prepareCurrentStepGuides();
+        updateTransportUI();
+        return;
+      }
+
+      if (state.isPlaying) {
+        state.isPlaying = false;
+      } else {
+        if (state.currentStepIndex >= steps.length) {
+          state.currentBeat = 0;
+          state.currentStepIndex = 0;
+        }
+        state.isPlaying = true;
+      }
+      updateTransportUI();
+    }
+
+    function updateTransportUI() {
+      const playIcon = document.getElementById('playIcon');
+      const playLabel = document.getElementById('playLabel');
+      const statusText = document.getElementById('statusText');
+      const challengePill = document.getElementById('challengeAccuracyPill');
+
+      if (state.mode === 'learn') {
+        playIcon.textContent = '🎹';
+        playLabel.textContent = 'Pre-Lit';
+        statusText.textContent = 'Learn Mode • Pre-Lit';
+        challengePill.classList.add('hidden');
+        challengePill.classList.remove('flex');
+      } else if (state.mode === 'challenge') {
+        playIcon.textContent = '★';
+        playLabel.textContent = 'Challenge';
+        statusText.textContent = 'Challenge • Unlit Keys';
+        challengePill.classList.remove('hidden');
+        challengePill.classList.add('flex');
+      } else if (state.isPlaying) {
+        playIcon.textContent = '⏸';
+        playLabel.textContent = 'Pause';
+        statusText.textContent = 'Playing • Self-Play';
+        challengePill.classList.add('hidden');
+        challengePill.classList.remove('flex');
+      } else {
+        playIcon.textContent = '▶';
+        playLabel.textContent = 'Start';
+        statusText.textContent = 'Paused • Self-Play';
+        challengePill.classList.add('hidden');
+        challengePill.classList.remove('flex');
+      }
+    }
+
+    function setDifficulty(diff) {
+      state.difficulty = diff;
+      document.getElementById('mobileDiffSelect').value = diff;
+
+      document.querySelectorAll('.diff-btn').forEach(btn => {
+        const active = btn.dataset.diff === diff;
+        if (active) {
+          const bg = diff === 'easy' ? 'bg-emerald-500' : diff === 'medium' ? 'bg-sky-500' : 'bg-rose-500';
+          btn.className = `diff-btn px-2 py-1.5 rounded-lg transition cursor-pointer ${bg} text-slate-950 font-extrabold shadow`;
+        } else {
+          btn.className = 'diff-btn px-2 py-1.5 rounded-lg transition cursor-pointer text-slate-400 hover:text-white';
+        }
+      });
+
+      renderKeyboard();
+      resetPlayback();
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      const learnBtn = document.getElementById('modeLearn');
+      const challengeBtn = document.getElementById('modeChallenge');
+      const selfBtn = document.getElementById('modeSelfPlay');
+
+      learnBtn.className = 'px-2 sm:px-2.5 py-1.5 rounded-lg transition cursor-pointer text-slate-400 hover:text-white';
+      challengeBtn.className = 'px-2 sm:px-2.5 py-1.5 rounded-lg transition cursor-pointer text-amber-300 hover:text-white flex items-center gap-1';
+      selfBtn.className = 'px-2 sm:px-2.5 py-1.5 rounded-lg transition cursor-pointer text-slate-400 hover:text-white';
+
+      if (mode === 'learn') {
+        learnBtn.className = 'px-2 sm:px-2.5 py-1.5 rounded-lg transition cursor-pointer bg-rose-500 text-white shadow';
+        showToast('Learn Mode: Next key is pre-lit — tap it anytime to play!');
+      } else if (mode === 'challenge') {
+        challengeBtn.className = 'px-2 sm:px-2.5 py-1.5 rounded-lg transition cursor-pointer bg-amber-500 text-slate-950 shadow flex items-center gap-1';
+        showToast('★ Challenge Mode: Keys are unlit! Score 80%+ to master & earn stars.');
+      } else {
+        selfBtn.className = 'px-2 sm:px-2.5 py-1.5 rounded-lg transition cursor-pointer bg-amber-500 text-slate-950 shadow';
+      }
+
+      resetPlayback();
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 3400);
+    }
+
+    // Process an uploaded/dropped MIDI File and open the inline Song Name prompt card
+    async function handleIncomingMidiFile(file) {
+      if (!file) return;
+      const statusBox = document.getElementById('uploadStatusMsg');
+      const promptCard = document.getElementById('customSongNamePromptCard');
+      const titleInput = document.getElementById('customSongTitleInput');
+      const summaryBadge = document.getElementById('parsedMidiSummaryBadge');
+
+      try {
+        const buffer = await file.arrayBuffer();
+        const parsedSong = parseStandardMidi(buffer, file.name);
+        state.pendingParsedSong = parsedSong;
+
+        statusBox.classList.add('hidden');
+        summaryBadge.textContent = `${parsedSong.arrangements.easy.length} notes • ${parsedSong.bpm} BPM`;
+        titleInput.value = parsedSong.title;
+        promptCard.classList.remove('hidden');
+
+        setTimeout(() => {
+          titleInput.focus();
+          titleInput.select();
+        }, 40);
+      } catch (err) {
+        state.pendingParsedSong = null;
+        promptCard.classList.add('hidden');
+        statusBox.className = 'p-3 rounded-xl text-xs font-semibold bg-rose-500/20 border border-rose-500/40 text-rose-300';
+        statusBox.textContent = `Error: ${err.message}`;
+        statusBox.classList.remove('hidden');
+      }
+    }
+
+    function finalizeSavePendingCustomSong() {
+      if (!state.pendingParsedSong) return;
+      const titleInput = document.getElementById('customSongTitleInput');
+      const customName = titleInput.value.trim() || state.pendingParsedSong.title || 'Custom Song';
+
+      state.pendingParsedSong.title = customName;
+      const savedEntry = state.pendingParsedSong;
+      state.pendingParsedSong = null;
+
+      state.savedSongs.unshift(savedEntry);
+      saveSongsToFolder(state.savedSongs);
+      populateSongDropdown();
+      selectSong(savedEntry.id);
+
+      document.getElementById('customSongNamePromptCard').classList.add('hidden');
+      document.getElementById('libraryModal').classList.add('hidden');
+      showToast(`✓ Saved "${customName}" to On My iPad > NavaPiano!`);
+    }
+
+    // -------------------- 14. EVENT LISTENERS WIRING --------------------
+    document.getElementById('songSelect').addEventListener('change', (e) => selectSong(e.target.value));
+    document.getElementById('playPauseBtn').addEventListener('click', togglePlayPause);
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      resetPlayback();
+      showToast('Song restarted.');
+    });
+
+    document.getElementById('modeLearn').addEventListener('click', () => setMode('learn'));
+    document.getElementById('modeChallenge').addEventListener('click', () => setMode('challenge'));
+    document.getElementById('modeSelfPlay').addEventListener('click', () => setMode('self-play'));
+
+    document.querySelectorAll('.diff-btn').forEach(btn => {
+      btn.addEventListener('click', () => setDifficulty(btn.dataset.diff));
+    });
+    document.getElementById('mobileDiffSelect').addEventListener('change', (e) => setDifficulty(e.target.value));
+
+    document.querySelectorAll('.hand-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.handIsolation = btn.dataset.hand;
+        document.querySelectorAll('.hand-btn').forEach(b => {
+          b.className = b === btn
+            ? 'hand-btn px-2 py-0.5 rounded bg-slate-700 text-white cursor-pointer'
+            : 'hand-btn px-2 py-0.5 rounded text-slate-300 hover:text-white cursor-pointer';
+        });
+        prepareCurrentStepGuides();
+        showToast(`Hand Isolation: ${state.handIsolation.toUpperCase()}`);
+      });
+    });
+
+    document.getElementById('metronomeBtn').addEventListener('click', () => {
+      state.metronomeOn = !state.metronomeOn;
+      const btn = document.getElementById('metronomeBtn');
+      btn.className = state.metronomeOn
+        ? 'bg-amber-500 text-slate-950 border border-amber-400 text-xs font-extrabold px-2 py-1.5 rounded-xl transition cursor-pointer'
+        : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-bold px-2 py-1.5 rounded-xl transition cursor-pointer';
+      showToast(state.metronomeOn ? 'Metronome ON' : 'Metronome OFF');
+    });
+
+    document.getElementById('loopToggleBtn').addEventListener('click', () => {
+      state.loopEnabled = !state.loopEnabled;
+      const toggleBtn = document.getElementById('loopToggleBtn');
+      const barsBtn = document.getElementById('loopBarsBtn');
+      if (state.loopEnabled) {
+        toggleBtn.textContent = 'ON';
+        toggleBtn.className = 'px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950 font-extrabold cursor-pointer';
+        barsBtn.classList.remove('hidden');
+        showToast(`Looping Bars ${state.loopStartBeat / 4 + 1}–${state.loopEndBeat / 4}`);
+      } else {
+        toggleBtn.textContent = 'OFF';
+        toggleBtn.className = 'px-1.5 py-0.5 rounded bg-slate-700 hover:bg-amber-500 hover:text-slate-950 transition cursor-pointer';
+        barsBtn.classList.add('hidden');
+        showToast('Section Loop OFF');
+      }
+    });
+
+    document.getElementById('loopBarsBtn').addEventListener('click', () => {
+      const steps = getCurrentSteps();
+      const maxB = steps.length > 0 ? Math.ceil((steps[steps.length - 1].t + 4) / 8) * 8 : 32;
+      state.loopStartBeat += 8;
+      if (state.loopStartBeat >= maxB) state.loopStartBeat = 0;
+      state.loopEndBeat = state.loopStartBeat + 8;
+      document.getElementById('loopBarsBtn').textContent = `Bars ${state.loopStartBeat / 4 + 1}–${state.loopEndBeat / 4}`;
+      showToast(`Looping Bars ${state.loopStartBeat / 4 + 1}–${state.loopEndBeat / 4}`);
+    });
+
+    document.querySelectorAll('.tempo-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.tempoMult = parseFloat(btn.dataset.tempo);
+        document.querySelectorAll('.tempo-btn').forEach(b => {
+          b.className = b === btn
+            ? 'tempo-btn px-1.5 py-1 rounded-lg bg-slate-700 text-white cursor-pointer'
+            : 'tempo-btn px-1.5 py-1 rounded-lg text-slate-400 hover:text-white cursor-pointer';
+        });
+        showToast(`Tempo set to ${state.tempoMult}x`);
+      });
+    });
+
+    document.getElementById('toggleLabelsBtn').addEventListener('click', () => {
+      state.showKeyLabels = !state.showKeyLabels;
+      renderKeyboard();
+      showToast(state.showKeyLabels ? 'Key note labels ON' : 'Key note labels OFF');
+    });
+
+    document.getElementById('octaveDownBtn').addEventListener('click', () => {
+      state.advancedBaseOctave = Math.max(1, state.advancedBaseOctave - 1);
+      renderKeyboard();
+    });
+
+    document.getElementById('octaveUpBtn').addEventListener('click', () => {
+      state.advancedBaseOctave = Math.min(4, state.advancedBaseOctave + 1);
+      renderKeyboard();
+    });
+
+    // Profile Startup Form & Repertoire Modal Listeners
+    document.getElementById('createProfileForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (state.profiles.length >= MAX_PROFILES) {
+        renderProfilesGrid();
+        return;
+      }
+      const nameInput = document.getElementById('newProfileNameInput');
+      const pinInput = document.getElementById('newProfilePinInput');
+      const avatarSelect = document.getElementById('newProfileAvatar');
+      const name = nameInput.value.trim();
+      const rawPin = pinInput.value.trim();
+
+      if (!name) {
+        showToast('Please enter a name for your profile.');
+        nameInput.focus();
+        return;
+      }
+
+      if (rawPin.length > 0 && !/^\d{4}$/.test(rawPin)) {
+        showToast('PIN must be 4 numeric digits (0–9), or left blank.');
+        pinInput.focus();
+        return;
+      }
+
+      const newProf = {
+        id: 'prof-' + Date.now(),
+        name,
+        avatar: avatarSelect.value,
+        pin: rawPin.length === 4 ? rawPin : '',
+        stars: 0,
+        mastered: {},
+        welcomed: false
+      };
+
+      state.profiles.push(newProf);
+      saveProfiles(state.profiles);
+      nameInput.value = '';
+      pinInput.value = '';
+      activateProfile(newProf.id);
+    });
+
+    // PIN Verification Modal for Profile Deletion
+    document.getElementById('pinVerifyForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const targetId = state.pendingDeleteProfileId;
+      const target = state.profiles.find(p => p.id === targetId);
+      const pinInput = document.getElementById('pinVerifyInput');
+      const errEl = document.getElementById('pinVerifyError');
+
+      if (!target) {
+        document.getElementById('pinVerifyModal').classList.add('hidden');
+        return;
+      }
+
+      if (pinInput.value.trim() === target.pin) {
+        state.pendingDeleteProfileId = null;
+        document.getElementById('pinVerifyModal').classList.add('hidden');
+        executeProfileDeletion(target.id);
+      } else {
+        errEl.classList.remove('hidden');
+        pinInput.select();
+      }
+    });
+
+    document.getElementById('cancelPinVerifyBtn').addEventListener('click', () => {
+      state.pendingDeleteProfileId = null;
+      document.getElementById('pinVerifyModal').classList.add('hidden');
+    });
+
+    // Settings Modal & Master Code "9999" Listeners
+    function openSettingsModal() {
+      document.getElementById('masterCodeInput').value = '';
+      const fb = document.getElementById('masterCodeFeedback');
+      fb.classList.add('hidden');
+      renderSettingsProfilesList();
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    document.getElementById('openSettingsBtn').addEventListener('click', openSettingsModal);
+    document.getElementById('limitOpenSettingsBtn').addEventListener('click', openSettingsModal);
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+      document.getElementById('settingsModal').classList.add('hidden');
+    });
+
+    document.getElementById('masterCodeForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const codeInput = document.getElementById('masterCodeInput');
+      const fb = document.getElementById('masterCodeFeedback');
+      if (codeInput.value.trim() === MASTER_OVERRIDE_CODE) {
+        state.masterOverrideUnlocked = true;
+        fb.textContent = '✓ Master code 9999 verified! You can now remove any profile without its PIN.';
+        fb.className = 'text-xs font-bold text-emerald-400';
+        fb.classList.remove('hidden');
+        renderSettingsProfilesList();
+        renderProfilesGrid();
+        showToast('Master Override (9999) unlocked.');
+      } else {
+        state.masterOverrideUnlocked = false;
+        fb.textContent = 'Invalid master code. Hint: enter 9999 to unlock override.';
+        fb.className = 'text-xs font-bold text-rose-400';
+        fb.classList.remove('hidden');
+        renderSettingsProfilesList();
+      }
+    });
+
+    document.getElementById('masterClearAllProfilesBtn').addEventListener('click', () => {
+      if (!state.masterOverrideUnlocked || state.profiles.length === 0) return;
+      state.profiles = [];
+      state.activeProfileId = null;
+      saveProfiles(state.profiles);
+      updateHeaderProfileUI();
+      populateSongDropdown();
+      renderSettingsProfilesList();
+      renderProfilesGrid();
+      document.getElementById('settingsModal').classList.add('hidden');
+      document.getElementById('profileStartupModal').classList.remove('hidden');
+      showToast('All profiles removed via Master Code 9999.');
+    });
+
+    document.getElementById('quickRecallBtn').addEventListener('click', triggerQuickRecall);
+
+    document.getElementById('exportBackupBtn').addEventListener('click', () => {
+      const payload = {
+        app: 'NavaPiano',
+        exportedAt: new Date().toISOString(),
+        profiles: state.profiles,
+        savedSongs: state.savedSongs
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `navapiano-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('✓ Exported NavaPiano backup JSON!');
+    });
+
+    document.getElementById('importBackupInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (Array.isArray(data.profiles)) {
+          state.profiles = data.profiles.slice(0, MAX_PROFILES);
+          saveProfiles(state.profiles);
+        }
+        if (Array.isArray(data.savedSongs)) {
+          state.savedSongs = data.savedSongs;
+          saveSongsToFolder(state.savedSongs);
+        }
+        renderProfilesGrid();
+        renderSettingsProfilesList();
+        populateSongDropdown();
+        if (state.profiles.length > 0) {
+          activateProfile(state.profiles[0].id);
+        }
+        document.getElementById('settingsModal').classList.add('hidden');
+        showToast('✓ Backup restored successfully!');
+      } catch (err) {
+        showToast('Invalid backup JSON file.');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('dismissWelcomeBtn').addEventListener('click', () => {
+      document.getElementById('firstTimeWelcomeBanner').classList.add('hidden');
+    });
+
+    document.getElementById('openProfileTrackerBtn').addEventListener('click', openRepertoireModal);
+    document.getElementById('closeRepertoireBtn').addEventListener('click', () => {
+      document.getElementById('repertoireModal').classList.add('hidden');
+    });
+    document.getElementById('switchProfileBtn').addEventListener('click', () => {
+      document.getElementById('repertoireModal').classList.add('hidden');
+      renderProfilesGrid();
+      document.getElementById('profileStartupModal').classList.remove('hidden');
+    });
+
+    // Victory Modal Listeners
+    document.getElementById('victoryCloseBtn').addEventListener('click', () => {
+      document.getElementById('victoryModal').classList.add('hidden');
+    });
+    document.getElementById('victoryPlayAgainBtn').addEventListener('click', () => {
+      document.getElementById('victoryModal').classList.add('hidden');
+      const nextDiff = state.difficulty === 'easy' ? 'medium' : state.difficulty === 'medium' ? 'advanced' : 'advanced';
+      setDifficulty(nextDiff);
+    });
+
+    // Import Library Modal & Folder Drawer Listeners
+    const libraryModal = document.getElementById('libraryModal');
+    const folderDrawer = document.getElementById('folderDrawer');
+
+    document.getElementById('openLibraryBtn').addEventListener('click', () => {
+      state.pendingParsedSong = null;
+      document.getElementById('customSongNamePromptCard').classList.add('hidden');
+      document.getElementById('uploadStatusMsg').classList.add('hidden');
+      libraryModal.classList.remove('hidden');
+    });
+    document.getElementById('closeLibraryBtn').addEventListener('click', () => {
+      state.pendingParsedSong = null;
+      libraryModal.classList.add('hidden');
+    });
+
+    document.getElementById('openFolderBtn').addEventListener('click', () => {
+      renderFolderDrawer();
+      folderDrawer.classList.remove('hidden');
+    });
+    document.getElementById('closeFolderBtn').addEventListener('click', () => {
+      folderDrawer.classList.add('hidden');
+    });
+    document.getElementById('drawerAddMidiBtn').addEventListener('click', () => {
+      folderDrawer.classList.add('hidden');
+      state.pendingParsedSong = null;
+      document.getElementById('customSongNamePromptCard').classList.add('hidden');
+      libraryModal.classList.remove('hidden');
+    });
+
+    document.querySelectorAll('.modal-tab').forEach(tabBtn => {
+      tabBtn.addEventListener('click', () => {
+        document.querySelectorAll('.modal-tab').forEach(b => {
+          b.className = 'modal-tab px-3.5 py-2.5 rounded-t-xl text-slate-400 hover:text-white cursor-pointer';
+        });
+        tabBtn.className = 'modal-tab px-3.5 py-2.5 rounded-t-xl bg-[#131926] text-amber-400 border-t border-x border-slate-700 cursor-pointer';
+
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(tabBtn.dataset.tab).classList.remove('hidden');
+      });
+    });
+
+    // File Picker & Drag-and-Drop -> Triggers Inline Song Name Confirmation Prompt
+    document.getElementById('midiFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) handleIncomingMidiFile(file);
+      e.target.value = '';
+    });
+
+    const dropZone = document.getElementById('midiDropZone');
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('border-amber-400', 'bg-slate-800/80');
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('border-amber-400', 'bg-slate-800/80');
+    });
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('border-amber-400', 'bg-slate-800/80');
+      const file = e.dataTransfer && e.dataTransfer.files[0];
+      if (file) handleIncomingMidiFile(file);
+    });
+
+    document.getElementById('confirmSaveCustomSongBtn').addEventListener('click', finalizeSavePendingCustomSong);
+    document.getElementById('customSongTitleInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        finalizeSavePendingCustomSong();
+      }
+    });
+    document.getElementById('cancelCustomSongBtn').addEventListener('click', () => {
+      state.pendingParsedSong = null;
+      document.getElementById('customSongNamePromptCard').classList.add('hidden');
+    });
+
+    // 1-Click Sample Public Domain MIDI Loader with Custom Song Name Input
+    document.getElementById('loadSampleMidiBtn').addEventListener('click', () => {
+      const sampleNameInput = document.getElementById('sampleSongNameInput');
+      const customTitle = sampleNameInput.value.trim() || 'Für Elise (Beethoven Theme)';
+      const buffer = createSampleFurEliseMidiBuffer();
+      const parsedSong = parseStandardMidi(buffer, 'Fur_Elise_Theme.mid');
+      parsedSong.title = customTitle;
+
+      state.savedSongs.unshift(parsedSong);
+      saveSongsToFolder(state.savedSongs);
+      populateSongDropdown();
+      selectSong(parsedSong.id);
+      libraryModal.classList.add('hidden');
+      showToast(`✓ Saved "${customTitle}" to your NavaPiano folder!`);
+    });
+
+    // -------------------- 15. INITIALIZATION --------------------
+    window.addEventListener('load', () => {
+      renderProfilesGrid();
+      populateSongDropdown();
+      renderKeyboard();
+      resizeSheetCanvas();
+      resetPlayback();
+      requestAnimationFrame(animationLoop);
+    });
+  </script>
+</body>
+</html>
