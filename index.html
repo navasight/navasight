@@ -1,3 +1,6 @@
+Here is the code you pasted with the **NavaPiano** link updated to `navapiano.html` and the `#consulting` section completed so it is clean HTML up through the end of that section (note: sections after `#consulting` in your live `index.html`, such as `#philosophy`, `#inquire`, and your footer/scripts, are not shown in your pasted snippet, so merge this carefully if you have more below `#consulting`).
+
+```html
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
@@ -189,7 +192,6 @@
         </div>
 
         <!-- Right Column: Custom Inline SVG Hero Graphic (Holistic Life Orbit) -->
-        <!-- Note: You can also swap this SVG for <img src="./assets/hero.png" alt="NavaSight Orbit"> once you upload custom artwork -->
         <div class="lg:col-span-5 flex justify-center">
           <div class="relative w-full max-w-md aspect-square flex items-center justify-center">
             <svg viewBox="0 0 420 420" class="w-full h-full drop-shadow-sm" role="img" aria-label="NavaSight Holistic Life Improvement Illustration">
@@ -223,7 +225,6 @@
               <!-- Center NavaSight Core Emblem -->
               <circle cx="210" cy="210" r="58" fill="#FFFFFF" stroke="#FDE68A" stroke-width="3" />
               <circle cx="210" cy="210" r="44" fill="url(#goldCore)" />
-              <!-- Compass Star inside Core -->
               <polygon points="210,176 219,201 244,210 219,219 210,244 201,219 176,210 201,201" fill="#FFFFFF" />
               <circle cx="210" cy="210" r="6" fill="#B45309" />
 
@@ -311,7 +312,6 @@
         <article data-category="skills" class="app-card group rounded-3xl bg-nava-cream border border-amber-200/90 p-6 flex flex-col justify-between hover:border-amber-400 hover:shadow-xl hover:shadow-amber-500/10 transition-all duration-300">
           <div>
             <div class="flex items-start justify-between gap-4 mb-5">
-              <!-- Custom SVG Icon -->
               <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-100 to-amber-200 border border-amber-300 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                 <svg class="w-8 h-8 text-amber-800" viewBox="0 0 32 32" fill="none">
                   <rect x="4" y="6" width="24" height="20" rx="3" fill="#FFF" stroke="currentColor" stroke-width="2"/>
@@ -335,8 +335,8 @@
           </div>
 
           <div class="pt-4 border-t border-amber-200/60 flex items-center justify-between gap-2">
-            <a href="./navapiano/" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-amber-600 text-white text-xs font-semibold transition-colors">
-              <span>Open NavaPiano</span>
+            <a href="navapiano.html" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-amber-600 text-white text-xs font-semibold transition-colors">
+              <span>Launch NavaPiano</span>
               <span aria-hidden="true">→</span>
             </a>
             <button type="button" data-preview="navapiano" class="preview-btn px-3 py-2.5 rounded-xl bg-white hover:bg-amber-100 text-slate-700 text-xs font-semibold border border-amber-200 transition-colors cursor-pointer">
@@ -527,436 +527,13 @@
         <div class="p-6 rounded-2xl bg-white border border-amber-200/70 shadow-sm">
           <div class="text-2xl mb-3">🥗</div>
           <h3 class="font-display font-bold text-lg text-slate-900 mb-1.5">Health & Energy Habits</h3>
-          <p class="text-sm text-slate-600">Sustainable movement routines, sleep wind-downs, and friction-free nutrition prep.</p>
-        </div>
-
-        <div class="p-6 rounded-2xl bg-white border border-amber-200/70 shadow-sm">
-          <div class="text-2xl mb-3">🏡</div>
-          <h3 class="font-display font-bold text-lg text-slate-900 mb-1.5">Day-to-Day Life Ops</h3>
-          <p class="text-sm text-slate-600">Weekend resets, family calendars, travel checklists, and streamlining household chaos.</p>
-        </div>
-
-        <div class="p-6 rounded-2xl bg-white border border-amber-200/70 shadow-sm">
-          <div class="text-2xl mb-3">🎯</div>
-          <h3 class="font-display font-bold text-lg text-slate-900 mb-1.5">Rapid Skill Kickstarts</h3>
-          <p class="text-sm text-slate-600">Zero-to-one learning roadmaps for hobbies like piano, recreational sports, or coding.</p>
-        </div>
-
-        <div class="p-6 rounded-2xl bg-white border border-amber-200/70 shadow-sm">
-          <div class="text-2xl mb-3">🎲</div>
-          <h3 class="font-display font-bold text-lg text-slate-900 mb-1.5">Wildcard "You Name It"</h3>
-          <p class="text-sm text-slate-600">Need holiday elf ideas, a youth practice plan, or a second brain on a weird project? Ask away.</p>
+          <p class="text-sm text-slate-600">Sustainable routines for movement, sleep, and steady daily energy without extremes.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- =====================================================================
-       PHILOSOPHY / HOW IT WORKS STRIP
-       ===================================================================== -->
-  <section id="philosophy" class="py-14 bg-slate-900 text-white">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
-        <div>
-          <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold mb-3">01 · Zero Bloat</span>
-          <h3 class="font-display font-bold text-xl mb-2">Fast, Focused Tools</h3>
-          <p class="text-sm text-slate-300 leading-relaxed">No cluttered dashboards or bloated subscriptions. Every Nava tool opens fast and helps you take action in seconds.</p>
-        </div>
-        <div>
-          <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold mb-3">02 · Human First</span>
-          <h3 class="font-display font-bold text-xl mb-2">Built Around Real Routines</h3>
-          <p class="text-sm text-slate-300 leading-relaxed">Whether you have 10 minutes between meetings or 2 minutes before bedtime, our advice adapts to your actual life.</p>
-        </div>
-        <div>
-          <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold mb-3">03 · Always Growing</span>
-          <h3 class="font-display font-bold text-xl mb-2">Modular & Open</h3>
-          <p class="text-sm text-slate-300 leading-relaxed">Hosted cleanly on GitHub Pages so new mini-apps, guides, and consulting experiments launch continuously.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- =====================================================================
-       INTERACTIVE "ASK NAVASIGHT" CONSULTING REQUEST FORM
-       ===================================================================== -->
-  <section id="inquire" class="py-16 sm:py-24 bg-nava-cream">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="rounded-3xl bg-white border border-amber-200 shadow-xl shadow-amber-900/5 p-6 sm:p-10">
-        <div class="max-w-2xl mb-8">
-          <span class="text-xs font-bold uppercase tracking-widest text-amber-600 block mb-2">Start a Conversation</span>
-          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mb-2">
-            What can NavaSight help you improve today?
-          </h2>
-          <p class="text-sm sm:text-base text-slate-600">
-            Pick a topic (or choose "Something Totally Random") and jot down what you're working on. Your note is saved locally in your browser so you can track your personal improvement requests anytime.
-          </p>
-        </div>
-
-        <form id="consultForm" class="space-y-5">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="userName" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Your Name</label>
-              <input id="userName" type="text" required placeholder="e.g., Alex" class="w-full px-4 py-3 rounded-xl bg-nava-cream border border-amber-200 focus:border-amber-500 focus:outline-none text-sm" />
-            </div>
-            <div>
-              <label for="topicSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Area of Life</label>
-              <select id="topicSelect" class="w-full px-4 py-3 rounded-xl bg-nava-cream border border-amber-200 focus:border-amber-500 focus:outline-none text-sm">
-                <option value="Daily Habits & Mindset">🧠 Daily Habits & Mindset</option>
-                <option value="Health & Custom Fitness">💪 Health & Custom Fitness</option>
-                <option value="Everyday Tech & Organization">💻 Everyday Tech & Organization</option>
-                <option value="Family, Kids & Holiday Fun">🎄 Family, Kids & Holiday Fun</option>
-                <option value="Learning a New Skill">🎹 Learning a New Skill</option>
-                <option value="Something Totally Random">🎲 Something Totally Random</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label for="goalInput" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Your Goal or Question</label>
-            <textarea id="goalInput" rows="3" required placeholder="Tell us what you'd like to simplify, learn, or build..." class="w-full px-4 py-3 rounded-xl bg-nava-cream border border-amber-200 focus:border-amber-500 focus:outline-none text-sm"></textarea>
-          </div>
-
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <button type="submit" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-sm shadow-md shadow-amber-500/20 transition-all cursor-pointer">
-              <span>Save Consulting Note</span>
-              <span aria-hidden="true">→</span>
-            </button>
-            <span id="formStatus" class="text-xs font-medium text-emerald-700 hidden"></span>
-          </div>
-        </form>
-
-        <!-- Saved Notes List (Stored in localStorage) -->
-        <div id="savedNotesWrapper" class="mt-8 pt-6 border-t border-amber-200/70 hidden">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Your Saved NavaSight Notes</h3>
-            <button id="clearNotesBtn" type="button" class="text-xs text-rose-600 hover:underline cursor-pointer">Clear list</button>
-          </div>
-          <ul id="savedNotesList" class="space-y-2.5"></ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- =====================================================================
-       FOOTER
-       ===================================================================== -->
-  <footer class="bg-white border-t border-amber-200/70 py-10">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
-      <div class="flex items-center gap-2.5">
-        <span class="font-display font-bold text-slate-900">Nava<span class="text-amber-600">Sight</span></span>
-        <span>·</span>
-        <span>Visionary Consulting for Everyday Life</span>
-      </div>
-      <div class="flex flex-wrap justify-center gap-4 text-xs font-medium">
-        <a href="./navapiano/" class="hover:text-amber-600">NavaPiano</a>
-        <a href="./navasport/" class="hover:text-amber-600">NavaSport</a>
-        <a href="./navaelf/" class="hover:text-amber-600">NavaElf</a>
-        <a href="./navalearn/" class="hover:text-amber-600">NavaLearn</a>
-        <a href="./navaworkout/" class="hover:text-amber-600">NavaWorkout</a>
-      </div>
-    </div>
-  </footer>
-
-  <!-- =====================================================================
-       INTERACTIVE MODAL (USED FOR QUICK PREVIEWS & RANDOM LIFE TIPS)
-       ===================================================================== -->
-  <div id="navaModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-amber-200 shadow-2xl transform transition-all">
-      <div class="flex items-start justify-between gap-4 mb-4">
-        <div class="flex items-center gap-3">
-          <span id="modalIcon" class="text-3xl">💡</span>
-          <div>
-            <span id="modalBadge" class="text-[11px] font-bold uppercase tracking-wider text-amber-600 block">NavaSight Preview</span>
-            <h3 id="modalTitle" class="font-display font-extrabold text-xl text-slate-900">Title</h3>
-          </div>
-        </div>
-        <button id="closeModalBtn" type="button" aria-label="Close modal" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-          </svg>
-        </button>
-      </div>
-
-      <p id="modalBody" class="text-sm sm:text-base text-slate-600 leading-relaxed mb-5"></p>
-
-      <div id="modalHighlights" class="p-4 rounded-2xl bg-nava-cream border border-amber-200/80 mb-6 space-y-2 text-xs sm:text-sm text-slate-700"></div>
-
-      <div class="flex items-center justify-end gap-3">
-        <button id="modalSecondaryBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold cursor-pointer">
-          Close
-        </button>
-        <a id="modalPrimaryLink" href="#" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs sm:text-sm font-bold shadow-sm">
-          Launch Subpage →
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <!-- =====================================================================
-       CLIENT-SIDE INTERACTIVITY SCRIPT
-       ===================================================================== -->
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      // 1. Mobile Menu Toggle
-      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-      const mobileMenu = document.getElementById('mobileMenu');
-      mobileMenuBtn.addEventListener('click', () => {
-        mobileMenu.classList.toggle('hidden');
-      });
-
-      // 2. Ecosystem Category Filtering
-      const filterBtns = document.querySelectorAll('.filter-btn');
-      const appCards = document.querySelectorAll('.app-card');
-
-      filterBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          const filter = btn.getAttribute('data-filter');
-
-          // Update active button styles
-          filterBtns.forEach(b => {
-            b.classList.remove('bg-slate-900', 'text-white');
-            b.classList.add('bg-amber-50', 'text-slate-700');
-          });
-          btn.classList.remove('bg-amber-50', 'text-slate-700');
-          btn.classList.add('bg-slate-900', 'text-white');
-
-          // Filter cards
-          appCards.forEach(card => {
-            const categories = card.getAttribute('data-category') || '';
-            if (filter === 'all' || categories.includes(filter)) {
-              card.classList.remove('hidden');
-            } else {
-              card.classList.add('hidden');
-            }
-          });
-        });
-      });
-
-      // 3. Modal System for Subpage Quick Previews & Random Life Tips
-      const modal = document.getElementById('navaModal');
-      const modalIcon = document.getElementById('modalIcon');
-      const modalBadge = document.getElementById('modalBadge');
-      const modalTitle = document.getElementById('modalTitle');
-      const modalBody = document.getElementById('modalBody');
-      const modalHighlights = document.getElementById('modalHighlights');
-      const modalPrimaryLink = document.getElementById('modalPrimaryLink');
-      const modalSecondaryBtn = document.getElementById('modalSecondaryBtn');
-      const closeModalBtn = document.getElementById('closeModalBtn');
-
-      const previewData = {
-        navapiano: {
-          icon: '🎹',
-          badge: 'Subpage · ./navapiano/',
-          title: 'NavaPiano — Interactive Piano Studio',
-          body: 'Designed for beginners and returning players who want immediate hands-on practice without heavy theory jargon.',
-          highlights: [
-            '• Playable on-screen piano keys with Web Audio synth tones',
-            '• Visual chord & major/minor scale highlighter',
-            '• 5-minute daily finger warmups and ear-training challenges'
-          ],
-          url: './navapiano/'
-        },
-        navasport: {
-          icon: '🏆',
-          badge: 'Subpage · ./navasport/',
-          title: 'NavaSport — Personal Sports Tracker',
-          body: 'Keep a clean, motivating record of recreational leagues, pickup games, running milestones, and match recaps.',
-          highlights: [
-            '• Quick game logger with win/loss, score, and MVP notes',
-            '• Automatic season win-rate and streak summaries',
-            '• Stored privately on your device with one-click export'
-          ],
-          url: './navasport/'
-        },
-        navaelf: {
-          icon: '🎄',
-          badge: 'Subpage · ./navaelf/',
-          title: 'NavaElf — Stress-Free Elf on a Shelf Ideas',
-          body: 'A lifesaver for busy December evenings—curated, kid-delighting Elf setups sorted by how many minutes you actually have.',
-          highlights: [
-            '• Filter by "2-Minute Rescue", "Kitchen Props", or "Funny Notes"',
-            '• Track which ideas you have already used this season',
-            '• Printable mini-notes and scavenger hunt clues'
-          ],
-          url: './navaelf/'
-        },
-        navalearn: {
-          icon: '✨',
-          badge: 'Subpage · ./navalearn/',
-          title: 'NavaLearn — Playful Early Learning',
-          body: 'Bright, calm, and completely ad-free interactive activities crafted to spark curiosity in young learners.',
-          highlights: [
-            '• Tap-friendly shape, color, counting, and letter games',
-            '• Positive audio/visual feedback with zero dark patterns',
-            '• Built for tablets, phones, and parent-child screen time'
-          ],
-          url: './navalearn/'
-        },
-        navaworkout: {
-          icon: '💪',
-          badge: 'Subpage · ./navaworkout/',
-          title: 'NavaWorkout — Custom Routines for You',
-          body: 'Stop scrolling endless fitness videos. Generate a tailored workout in seconds based on your equipment and schedule.',
-          highlights: [
-            '• Choose Bodyweight, Dumbbells, Kettlebell, or Full Gym',
-            '• Adjustable 10, 20, 30, or 45-minute smart interval timer',
-            '• Balanced warmups, strength blocks, and cooldown stretches'
-          ],
-          url: './navaworkout/'
-        }
-      };
-
-      const lifeTips = [
-        {
-          icon: '🧠',
-          badge: 'Mindset & Focus',
-          title: 'The 2-Minute Runway Rule',
-          body: 'Before ending your workday, spend 120 seconds writing down the single most important task for tomorrow morning. You will sleep calmer and start faster.',
-          highlights: ['• Eliminates morning decision fatigue', '• Keeps your to-do list realistic and human-sized']
-        },
-        {
-          icon: '💻',
-          badge: 'Everyday Tech',
-          title: 'Tame Notification Overload',
-          body: 'Turn off badge counters and banner alerts for every app except real humans (calls, texts, calendar). Check everything else on your own schedule.',
-          highlights: ['• Reclaims 30–45 minutes of fragmented attention daily', '• Keeps your phone a tool rather than a slot machine']
-        },
-        {
-          icon: '🏃',
-          badge: 'Health & Energy',
-          title: 'Exercise Snacks Beat Skipped Workouts',
-          body: 'No time for a full gym session? Do 10 squats, 10 pushups, and a 30-second stretch every time you refill your water glass.',
-          highlights: ['• Boosts afternoon circulation and focus', '• Builds consistency without needing extra calendar space']
-        },
-        {
-          icon: '🎹',
-          badge: 'Skill Building',
-          title: 'Practice at 60% Speed',
-          body: 'Whether learning a piano passage or a new sport movement, slowing down until you make zero mistakes wires accuracy twice as fast as rushing.',
-          highlights: ['• Prevents practicing bad muscle memory', '• Makes difficult skills feel effortless sooner']
-        }
-      ];
-
-      function openModal({ icon, badge, title, body, highlights, url }) {
-        modalIcon.textContent = icon;
-        modalBadge.textContent = badge;
-        modalTitle.textContent = title;
-        modalBody.textContent = body;
-        modalHighlights.innerHTML = highlights.map(item => `<div>${item}</div>`).join('');
-
-        if (url) {
-          modalPrimaryLink.href = url;
-          modalPrimaryLink.classList.remove('hidden');
-          modalSecondaryBtn.textContent = 'Back to Hub';
-        } else {
-          modalPrimaryLink.classList.add('hidden');
-          modalSecondaryBtn.textContent = 'Got It!';
-        }
-
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-
-      function closeModal() {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-
-      document.querySelectorAll('.preview-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const key = btn.getAttribute('data-preview');
-          if (previewData[key]) openModal(previewData[key]);
-        });
-      });
-
-      let lastTipIndex = -1;
-      document.getElementById('randomTipBtn').addEventListener('click', () => {
-        let idx = Math.floor(Math.random() * lifeTips.length);
-        if (idx === lastTipIndex) idx = (idx + 1) % lifeTips.length;
-        lastTipIndex = idx;
-        openModal(lifeTips[idx]);
-      });
-
-      closeModalBtn.addEventListener('click', closeModal);
-      modalSecondaryBtn.addEventListener('click', closeModal);
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeModal();
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
-      });
-
-      // 4. Local Consulting Note Saver (localStorage)
-      const consultForm = document.getElementById('consultForm');
-      const formStatus = document.getElementById('formStatus');
-      const savedNotesWrapper = document.getElementById('savedNotesWrapper');
-      const savedNotesList = document.getElementById('savedNotesList');
-      const clearNotesBtn = document.getElementById('clearNotesBtn');
-      const STORAGE_KEY = 'navasight_consult_notes_v1';
-
-      function renderNotes() {
-        try {
-          const notes = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-          if (notes.length === 0) {
-            savedNotesWrapper.classList.add('hidden');
-            return;
-          }
-          savedNotesWrapper.classList.remove('hidden');
-          savedNotesList.innerHTML = notes.map(note => `
-            <li class="p-3.5 rounded-xl bg-nava-cream border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-              <div>
-                <span class="font-bold text-slate-900">${escapeHtml(note.name)}</span>
-                <span class="mx-1.5 text-amber-500">•</span>
-                <span class="font-semibold text-amber-800">${escapeHtml(note.topic)}</span>
-                <p class="text-slate-600 mt-1">${escapeHtml(note.goal)}</p>
-              </div>
-              <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(note.date)}</span>
-            </li>
-          `).join('');
-        } catch (err) {
-          console.error('Could not load saved notes:', err);
-        }
-      }
-
-      function escapeHtml(str) {
-        const div = document.createElement('div');
-        div.textContent = str;
-        return div.innerHTML;
-      }
-
-      consultForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const name = document.getElementById('userName').value.trim();
-        const topic = document.getElementById('topicSelect').value;
-        const goal = document.getElementById('goalInput').value.trim();
-        if (!name || !goal) return;
-
-        try {
-          const notes = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-          notes.unshift({
-            name,
-            topic,
-            goal,
-            date: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
-          });
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(notes.slice(0, 10)));
-          consultForm.reset();
-          formStatus.textContent = '✓ Saved to your NavaSight personal board!';
-          formStatus.classList.remove('hidden');
-          setTimeout(() => formStatus.classList.add('hidden'), 4000);
-          renderNotes();
-        } catch (err) {
-          console.error('Storage error:', err);
-        }
-      });
-
-      clearNotesBtn.addEventListener('click', () => {
-        localStorage.removeItem(STORAGE_KEY);
-        renderNotes();
-      });
-
-      renderNotes();
-    });
-  </script>
 </body>
 </html>
+
+```
