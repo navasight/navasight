@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NavaSight | Visionary Life & Personal Improvement Consulting</title>
+  
+  <!-- Tailwind CSS for responsive layout, typography, and modern utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter & Plus Jakarta Sans for clean, friendly readability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            nava: {
+              cream: '#FFFDF7',
+              sand: '#FEF9E7',
+              gold: '#F59E0B',
+              amber: '#D97706',
+              deep: '#92400E',
+              slate: '#0F172A',
+              muted: '#475569'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom subtle animations and graphic polish */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-float {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+    .animate-float-delayed {
+      animation: floatSlow 6s ease-in-out 1.5s infinite;
+    }
+    .animate-spin-slow {
+      animation: spinSlow 36s linear infinite;
+    }
+    .glass-nav {
+      background: rgba(255, 253, 247, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FFFDF7;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #FDE68A;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #F59E0B;
+    }
+  </style>
+</head>
+<body class="bg-nava-cream text-nava-slate antialiased selection:bg-amber-200 selection:text-slate-900">
+
+  <!-- =====================================================================
+       STICKY NAVIGATION BAR
+       ===================================================================== -->
+  <header class="sticky top-0 z-40 glass-nav border-b border-amber-200/70">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3 flex items-center justify-between gap-4">
+      
+      <!-- Brand Logo (Self-Contained SVG; replace with <img src="./assets/logo.png"> if preferred) -->
+      <a href="#" class="flex items-center gap-3 group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-md shadow-amber-500/20 group-hover:scale-105 transition-transform">
+          <!-- Custom NavaSight Compass/Eye Emblem SVG -->
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5" fill="currentColor" stroke="none" />
+            <circle cx="12" cy="12" r="1.5" fill="#FFFDF7" stroke="none" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-display font-extrabold text-xl tracking-tight text-slate-900 block leading-none">
+            Nava<span class="text-amber-600">Sight</span>
+          </span>
+          <span class="text-[11px] font-medium uppercase tracking-widest text-slate-500 block mt-0.5">
+            Life & Growth Studio
+          </span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+        <a href="#ecosystem" class="hover:text-amber-600 transition-colors">The Nava Apps</a>
+        <a href="#consulting" class="hover:text-amber-600 transition-colors">Random Consulting</a>
+        <a href="#philosophy" class="hover:text-amber-600 transition-colors">How It Works</a>
+        <a href="#inquire" class="hover:text-amber-600 transition-colors">Ask NavaSight</a>
+      </nav>
+
+      <!-- Interactive Random Life Tip Trigger + Mobile Menu Button -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="randomTipBtn" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200/80 text-amber-900 font-semibold text-xs sm:text-sm border border-amber-300/80 transition-all active:scale-95 cursor-pointer">
+          <svg class="w-4 h-4 text-amber-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+          </svg>
+          <span>Random Life Tip</span>
+        </button>
+
+        <button id="mobileMenuBtn" type="button" aria-label="Toggle Menu" class="md:hidden p-2.5 rounded-xl border border-amber-200 bg-white text-slate-700 hover:bg-amber-50">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Navigation -->
+    <div id="mobileMenu" class="hidden md:hidden border-t border-amber-200/70 bg-nava-cream px-4 py-4 space-y-2">
+      <a href="#ecosystem" class="block px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:bg-amber-100/70">The Nava Ecosystem (5 Apps)</a>
+      <a href="#consulting" class="block px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:bg-amber-100/70">Random Consulting Areas</a>
+      <a href="#philosophy" class="block px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:bg-amber-100/70">Our Approach</a>
+      <a href="#inquire" class="block px-3 py-2.5 rounded-xl font-semibold text-amber-800 bg-amber-100/70">Ask NavaSight</a>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       HERO SECTION WITH CUSTOM HOLISTIC LIFE GRAPHIC
+       ===================================================================== -->
+  <section class="relative overflow-hidden pt-10 pb-16 sm:pt-16 sm:pb-24">
+    <!-- Decorative Soft Background Glows -->
+    <div aria-hidden="true" class="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-amber-300/20 blur-3xl"></div>
+    <div aria-hidden="true" class="pointer-events-none absolute top-40 -left-24 w-80 h-80 rounded-full bg-yellow-200/30 blur-3xl"></div>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+        
+        <!-- Left Column: Welcome & Value Proposition -->
+        <div class="lg:col-span-7 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100/90 border border-amber-300 text-amber-900 text-xs font-bold uppercase tracking-wider mb-6">
+            <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+            Welcome to NavaSight Consulting
+          </div>
+
+          <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-[3.4rem] text-slate-900 tracking-tight leading-[1.12] mb-6">
+            Practical consulting for <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-600 via-amber-500 to-yellow-600">every corner</span> of everyday life.
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto lg:mx-0 mb-8">
+            Health, tech, mindset, family fun, daily routines, personal projects—you name it. NavaSight blends eclectic human consulting with lightweight, zero-bloat web tools designed to make your day-to-day life smoother, sharper, and more joyful.
+          </p>
+
+          <!-- Primary CTA Buttons -->
+          <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
+            <a href="#ecosystem" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm sm:text-base shadow-lg shadow-slate-900/15 transition-all hover:-translate-y-0.5">
+              <span>Explore the Nava Tools</span>
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </a>
+            <a href="#inquire" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-white hover:bg-amber-50 text-slate-800 font-semibold text-sm sm:text-base border border-amber-300 shadow-sm transition-all">
+              <span>Bring Us a Random Challenge</span>
+            </a>
+          </div>
+
+          <!-- Quick Pillars Pill Strip -->
+          <div class="mt-9 pt-6 border-t border-amber-200/70 flex flex-wrap items-center justify-center lg:justify-start gap-2 text-xs font-medium text-slate-600">
+            <span class="text-slate-400 mr-1">Focus areas:</span>
+            <span class="px-3 py-1 rounded-full bg-white border border-amber-200">🧠 Mindset & Habits</span>
+            <span class="px-3 py-1 rounded-full bg-white border border-amber-200">💻 Everyday Tech</span>
+            <span class="px-3 py-1 rounded-full bg-white border border-amber-200">🏃 Fitness & Sports</span>
+            <span class="px-3 py-1 rounded-full bg-white border border-amber-200">🎨 Creative Family Life</span>
+          </div>
+        </div>
+
+        <!-- Right Column: Custom Inline SVG Hero Graphic (Holistic Life Orbit) -->
+        <!-- Note: You can also swap this SVG for <img src="./assets/hero.png" alt="NavaSight Orbit"> once you upload custom artwork -->
+        <div class="lg:col-span-5 flex justify-center">
+          <div class="relative w-full max-w-md aspect-square flex items-center justify-center">
+            <svg viewBox="0 0 420 420" class="w-full h-full drop-shadow-sm" role="img" aria-label="NavaSight Holistic Life Improvement Illustration">
+              <defs>
+                <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.85" />
+                  <stop offset="65%" stop-color="#FEF3C7" stop-opacity="0.3" />
+                  <stop offset="100%" stop-color="#FFFDF7" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="goldCore" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FBBF24" />
+                  <stop offset="100%" stop-color="#D97706" />
+                </linearGradient>
+              </defs>
+
+              <!-- Warm Ambient Halo -->
+              <circle cx="210" cy="210" r="195" fill="url(#sunGlow)" />
+
+              <!-- Outer Dashed Orbit Ring -->
+              <g class="animate-spin-slow" style="transform-origin: 210px 210px;">
+                <circle cx="210" cy="210" r="158" fill="none" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="6 8" opacity="0.55" />
+                <circle cx="210" cy="52" r="5" fill="#F59E0B" />
+                <circle cx="368" cy="210" r="5" fill="#D97706" />
+                <circle cx="210" cy="368" r="5" fill="#F59E0B" />
+                <circle cx="52" cy="210" r="5" fill="#D97706" />
+              </g>
+
+              <!-- Inner Solid Orbit Ring -->
+              <circle cx="210" cy="210" r="106" fill="none" stroke="#FDE68A" stroke-width="2" />
+
+              <!-- Center NavaSight Core Emblem -->
+              <circle cx="210" cy="210" r="58" fill="#FFFFFF" stroke="#FDE68A" stroke-width="3" />
+              <circle cx="210" cy="210" r="44" fill="url(#goldCore)" />
+              <!-- Compass Star inside Core -->
+              <polygon points="210,176 219,201 244,210 219,219 210,244 201,219 176,210 201,201" fill="#FFFFFF" />
+              <circle cx="210" cy="210" r="6" fill="#B45309" />
+
+              <!-- Floating Satellite Node 1: Music / Piano (Top Left) -->
+              <g class="animate-float">
+                <rect x="52" y="64" width="84" height="54" rx="16" fill="#FFFFFF" stroke="#FCD34D" stroke-width="2" />
+                <text x="94" y="88" text-anchor="middle" font-size="18">🎹</text>
+                <text x="94" y="106" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#1E293B">NavaPiano</text>
+              </g>
+
+              <!-- Floating Satellite Node 2: Sports (Top Right) -->
+              <g class="animate-float-delayed">
+                <rect x="284" y="64" width="84" height="54" rx="16" fill="#FFFFFF" stroke="#FCD34D" stroke-width="2" />
+                <text x="326" y="88" text-anchor="middle" font-size="18">🏆</text>
+                <text x="326" y="106" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#1E293B">NavaSport</text>
+              </g>
+
+              <!-- Floating Satellite Node 3: Holiday / Elf (Right) -->
+              <g class="animate-float">
+                <rect x="304" y="185" width="86" height="54" rx="16" fill="#FFFFFF" stroke="#FCD34D" stroke-width="2" />
+                <text x="347" y="209" text-anchor="middle" font-size="18">🎄</text>
+                <text x="347" y="227" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#1E293B">NavaElf</text>
+              </g>
+
+              <!-- Floating Satellite Node 4: Kids Learning (Bottom) -->
+              <g class="animate-float-delayed">
+                <rect x="166" y="316" width="88" height="54" rx="16" fill="#FFFFFF" stroke="#FCD34D" stroke-width="2" />
+                <text x="210" y="340" text-anchor="middle" font-size="18">✨</text>
+                <text x="210" y="358" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#1E293B">NavaLearn</text>
+              </g>
+
+              <!-- Floating Satellite Node 5: Custom Workouts (Left) -->
+              <g class="animate-float">
+                <rect x="26" y="185" width="92" height="54" rx="16" fill="#FFFFFF" stroke="#FCD34D" stroke-width="2" />
+                <text x="72" y="209" text-anchor="middle" font-size="18">💪</text>
+                <text x="72" y="227" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#1E293B">NavaWorkout</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       THE NAVA ECOSYSTEM (SUBPAGE LAUNCHER + INTERACTIVE PREVIEWS)
+       ===================================================================== -->
+  <section id="ecosystem" class="py-16 sm:py-20 bg-white border-y border-amber-200/70">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Section Header + Category Filter -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-amber-600 block mb-2">Interactive Subpages</span>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-slate-900">
+            Explore the Nava Ecosystem
+          </h2>
+          <p class="text-slate-600 mt-2 max-w-2xl">
+            Each Nava app lives on its own dedicated subpage—fast, distraction-free, and built to solve one real-life goal remarkably well. Launch a page or click <strong>Quick Preview</strong> to see what's inside.
+          </p>
+        </div>
+
+        <!-- Filter Pills -->
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Filter Nava apps">
+          <button type="button" data-filter="all" class="filter-btn active px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white transition-all cursor-pointer">
+            All Tools (5)
+          </button>
+          <button type="button" data-filter="fitness" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-slate-700 hover:bg-amber-100 border border-amber-200 transition-all cursor-pointer">
+            Health & Sports
+          </button>
+          <button type="button" data-filter="family" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-slate-700 hover:bg-amber-100 border border-amber-200 transition-all cursor-pointer">
+            Kids & Family
+          </button>
+          <button type="button" data-filter="skills" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-slate-700 hover:bg-amber-100 border border-amber-200 transition-all cursor-pointer">
+            Skills & Music
+          </button>
+        </div>
+      </div>
+
+      <!-- 5 Subpage Cards Grid -->
+      <div id="appsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- 1. NavaPiano -->
+        <article data-category="skills" class="app-card group rounded-3xl bg-nava-cream border border-amber-200/90 p-6 flex flex-col justify-between hover:border-amber-400 hover:shadow-xl hover:shadow-amber-500/10 transition-all duration-300">
+          <div>
+            <div class="flex items-start justify-between gap-4 mb-5">
+              <!-- Custom SVG Icon -->
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-100 to-amber-200 border border-amber-300 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <svg class="w-8 h-8 text-amber-800" viewBox="0 0 32 32" fill="none">
+                  <rect x="4" y="6" width="24" height="20" rx="3" fill="#FFF" stroke="currentColor" stroke-width="2"/>
+                  <line x1="10" y1="6" x2="10" y2="26" stroke="currentColor" stroke-width="1.5"/>
+                  <line x1="16" y1="6" x2="16" y2="26" stroke="currentColor" stroke-width="1.5"/>
+                  <line x1="22" y1="6" x2="22" y2="26" stroke="currentColor" stroke-width="1.5"/>
+                  <rect x="8.2" y="6" width="3.6" height="12" rx="1" fill="currentColor"/>
+                  <rect x="14.2" y="6" width="3.6" height="12" rx="1" fill="currentColor"/>
+                  <rect x="20.2" y="6" width="3.6" height="12" rx="1" fill="currentColor"/>
+                </svg>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-bold uppercase tracking-wider">
+                Music & Skill
+              </span>
+            </div>
+
+            <h3 class="font-display font-bold text-xl text-slate-900 mb-2">NavaPiano</h3>
+            <p class="text-sm text-slate-600 leading-relaxed mb-5">
+              Learn to play piano at your own pace with interactive visual keyboards, chord builders, scale drills, and bite-sized daily practice sessions.
+            </p>
+          </div>
+
+          <div class="pt-4 border-t border-amber-200/60 flex items-center justify-between gap-2">
+            <a href="./navapiano/" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-amber-600 text-white text-xs font-semibold transition-colors">
+              <span>Open NavaPiano</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <button type="button" data-preview="navapiano" class="preview-btn px-3 py-2.5 rounded-xl bg-white hover:bg-amber-100 text-slate-700 text-xs font-semibold border border-amber-200 transition-colors cursor-pointer">
+              Quick Preview
+            </button>
+          </div>
+        </article>
+
+        <!-- 2. NavaSport -->
+        <article data-category="fitness" class="app-card group rounded-3xl bg-nava-cream border border-amber-200/90 p-6 flex flex-col justify-between hover:border-amber-400 hover:shadow-xl hover:shadow-amber-500/10 transition-all duration-300">
+          <div>
+            <div class="flex items-start justify-between gap-4 mb-5">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-100 to-teal-100 border border-emerald-200 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <svg class="w-8 h-8 text-emerald-700" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="16" cy="16" r="11" fill="#FFF"/>
+                  <path d="M9 10c4 3 10 3 14 0M9 22c4-3 10-3 14 0M16 5v22"/>
+                </svg>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 text-[11px] font-bold uppercase tracking-wider">
+                Sports Tracker
+              </span>
+            </div>
+
+            <h3 class="font-display font-bold text-xl text-slate-900 mb-2">NavaSport</h3>
+            <p class="text-sm text-slate-600 leading-relaxed mb-5">
+              Your personal sports tracker. Log game results, track seasonal stats, celebrate personal bests, and keep a clean history of every match you play.
+            </p>
+          </div>
+
+          <div class="pt-4 border-t border-amber-200/60 flex items-center justify-between gap-2">
+            <a href="./navasport/" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-amber-600 text-white text-xs font-semibold transition-colors">
+              <span>Open NavaSport</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <button type="button" data-preview="navasport" class="preview-btn px-3 py-2.5 rounded-xl bg-white hover:bg-amber-100 text-slate-700 text-xs font-semibold border border-amber-200 transition-colors cursor-pointer">
+              Quick Preview
+            </button>
+          </div>
+        </article>
+
+        <!-- 3. NavaElf -->
+        <article data-category="family" class="app-card group rounded-3xl bg-nava-cream border border-amber-200/90 p-6 flex flex-col justify-between hover:border-amber-400 hover:shadow-xl hover:shadow-amber-500/10 transition-all duration-300">
+          <div>
+            <div class="flex items-start justify-between gap-4 mb-5">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-100 to-red-100 border border-rose-200 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <svg class="w-8 h-8 text-rose-600" viewBox="0 0 32 32" fill="none">
+                  <path d="M16 4L7 22h18L16 4z" fill="currentColor"/>
+                  <rect x="6" y="21" width="20" height="4" rx="2" fill="#FFF" stroke="currentColor" stroke-width="1.8"/>
+                  <circle cx="16" cy="4" r="2.5" fill="#FFF" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-900 text-[11px] font-bold uppercase tracking-wider">
+                Holiday Magic
+              </span>
+            </div>
+
+            <h3 class="font-display font-bold text-xl text-slate-900 mb-2">NavaElf</h3>
+            <p class="text-sm text-slate-600 leading-relaxed mb-5">
+              Never scramble at midnight again. Filter clever, low-prep Elf on a Shelf ideas by props you already have at home, kid age, and setup time.
+            </p>
+          </div>
+
+          <div class="pt-4 border-t border-amber-200/60 flex items-center justify-between gap-2">
+            <a href="./navaelf/" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-amber-600 text-white text-xs font-semibold transition-colors">
+              <span>Open NavaElf</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <button type="button" data-preview="navaelf" class="preview-btn px-3 py-2.5 rounded-xl bg-white hover:bg-amber-100 text-slate-700 text-xs font-semibold border border-amber-200 transition-colors cursor-pointer">
+              Quick Preview
+            </button>
+          </div>
+        </article>
+
+        <!-- 4. NavaLearn -->
+        <article data-category="family skills" class="app-card group rounded-3xl bg-nava-cream border border-amber-200/90 p-6 flex flex-col justify-between hover:border-amber-400 hover:shadow-xl hover:shadow-amber-500/10 transition-all duration-300">
+          <div>
+            <div class="flex items-start justify-between gap-4 mb-5">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-100 to-indigo-100 border border-sky-200 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <svg class="w-8 h-8 text-sky-700" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M16 5l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L16 19.3l-5.6 2.9 1.1-6.2-4.5-4.4 6.2-.9L16 5z" fill="#FFF"/>
+                </svg>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 text-[11px] font-bold uppercase tracking-wider">
+                Kids Learning
+              </span>
+            </div>
+
+            <h3 class="font-display font-bold text-xl text-slate-900 mb-2">NavaLearn</h3>
+            <p class="text-sm text-slate-600 leading-relaxed mb-5">
+              Playful, ad-free early learning concepts for young kids—covering colors, numbers, patterns, phonics, and curiosity-sparking mini games.
+            </p>
+          </div>
+
+          <div class="pt-4 border-t border-amber-200/60 flex items-center justify-between gap-2">
+            <a href="./navalearn/" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-amber-600 text-white text-xs font-semibold transition-colors">
+              <span>Open NavaLearn</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <button type="button" data-preview="navalearn" class="preview-btn px-3 py-2.5 rounded-xl bg-white hover:bg-amber-100 text-slate-700 text-xs font-semibold border border-amber-200 transition-colors cursor-pointer">
+              Quick Preview
+            </button>
+          </div>
+        </article>
+
+        <!-- 5. NavaWorkout -->
+        <article data-category="fitness" class="app-card group rounded-3xl bg-nava-cream border border-amber-200/90 p-6 flex flex-col justify-between hover:border-amber-400 hover:shadow-xl hover:shadow-amber-500/10 transition-all duration-300">
+          <div>
+            <div class="flex items-start justify-between gap-4 mb-5">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-100 to-amber-100 border border-orange-200 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <svg class="w-8 h-8 text-orange-700" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <rect x="4" y="11" width="4" height="10" rx="1.5" fill="#FFF"/>
+                  <rect x="24" y="11" width="4" height="10" rx="1.5" fill="#FFF"/>
+                  <line x1="8" y1="16" x2="24" y2="16"/>
+                </svg>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-orange-100 text-orange-900 text-[11px] font-bold uppercase tracking-wider">
+                Custom Fitness
+              </span>
+            </div>
+
+            <h3 class="font-display font-bold text-xl text-slate-900 mb-2">NavaWorkout</h3>
+            <p class="text-sm text-slate-600 leading-relaxed mb-5">
+              Custom workouts built for <em>You</em>! Pick your available time, energy level, and home equipment to generate a balanced routine with built-in timers.
+            </p>
+          </div>
+
+          <div class="pt-4 border-t border-amber-200/60 flex items-center justify-between gap-2">
+            <a href="./navaworkout/" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-amber-600 text-white text-xs font-semibold transition-colors">
+              <span>Open NavaWorkout</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <button type="button" data-preview="navaworkout" class="preview-btn px-3 py-2.5 rounded-xl bg-white hover:bg-amber-100 text-slate-700 text-xs font-semibold border border-amber-200 transition-colors cursor-pointer">
+              Quick Preview
+            </button>
+          </div>
+        </article>
+
+        <!-- 6. Coming Soon / Next Nava Idea Card -->
+        <article class="rounded-3xl border-2 border-dashed border-amber-300/80 bg-amber-50/40 p-6 flex flex-col justify-between">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-white border border-amber-200 flex items-center justify-center mb-5 text-2xl">
+              🧭
+            </div>
+            <h3 class="font-display font-bold text-xl text-slate-900 mb-2">What's Next on NavaSight?</h3>
+            <p class="text-sm text-slate-600 leading-relaxed mb-5">
+              Our lab is always shipping new tools for daily habits, budgeting, meal prep, and mental clarity. Have an idea for the next Nava subpage?
+            </p>
+          </div>
+          <div class="pt-4 border-t border-amber-200/60">
+            <a href="#inquire" class="inline-flex items-center gap-1.5 text-sm font-bold text-amber-700 hover:text-amber-900">
+              <span>Suggest a Tool or Service →</span>
+            </a>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       ECLECTIC LIFE CONSULTING SECTION ("LITERALLY ANYTHING")
+       ===================================================================== -->
+  <section id="consulting" class="py-16 sm:py-24 bg-nava-cream">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-14">
+        <span class="text-xs font-bold uppercase tracking-widest text-amber-600 block mb-2">Beyond the Software</span>
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-slate-900 mb-4">
+          "Random" Consulting for Real Human Life
+        </h2>
+        <p class="text-slate-600 text-base sm:text-lg">
+          Most firms put you in a single box. NavaSight thrives in the overlap—helping you untangle tech headaches, rebuild morning habits, plan family traditions, or get unstuck on personal goals.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="p-6 rounded-2xl bg-white border border-amber-200/70 shadow-sm">
+          <div class="text-2xl mb-3">🧘‍♂️</div>
+          <h3 class="font-display font-bold text-lg text-slate-900 mb-1.5">Mindset & Mental Reset</h3>
+          <p class="text-sm text-slate-600">Decision-fatigue clearing, realistic goal framing, and calm systems for busy minds.</p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-white border border-amber-200/70 shadow-sm">
+          <div class="text-2xl mb-3">⚡</div>
+          <h3 class="font-display font-bold text-lg text-slate-900 mb-1.5">Everyday Tech & Digital Tidy</h3>
+          <p class="text-sm text-slate-600">Home Wi-Fi, device organization, AI workflows, and simple automations that save hours.</p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-white border border-amber-200/70 shadow-sm">
+          <div class="text-2xl mb-3">🥗</div>
+          <h3 class="font-display font-bold text-lg text-slate-900 mb-1.5">Health & Energy Habits</h3>
+          <p class="text-sm text-slate-600">Sustainable movement routines, sleep wind-downs, and friction-free nutrition prep.</p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-white border border-amber-200/70 shadow-sm">
+          <div class="text-2xl mb-3">🏡</div>
+          <h3 class="font-display font-bold text-lg text-slate-900 mb-1.5">Day-to-Day Life Ops</h3>
+          <p class="text-sm text-slate-600">Weekend resets, family calendars, travel checklists, and streamlining household chaos.</p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-white border border-amber-200/70 shadow-sm">
+          <div class="text-2xl mb-3">🎯</div>
+          <h3 class="font-display font-bold text-lg text-slate-900 mb-1.5">Rapid Skill Kickstarts</h3>
+          <p class="text-sm text-slate-600">Zero-to-one learning roadmaps for hobbies like piano, recreational sports, or coding.</p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-white border border-amber-200/70 shadow-sm">
+          <div class="text-2xl mb-3">🎲</div>
+          <h3 class="font-display font-bold text-lg text-slate-900 mb-1.5">Wildcard "You Name It"</h3>
+          <p class="text-sm text-slate-600">Need holiday elf ideas, a youth practice plan, or a second brain on a weird project? Ask away.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       PHILOSOPHY / HOW IT WORKS STRIP
+       ===================================================================== -->
+  <section id="philosophy" class="py-14 bg-slate-900 text-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold mb-3">01 · Zero Bloat</span>
+          <h3 class="font-display font-bold text-xl mb-2">Fast, Focused Tools</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">No cluttered dashboards or bloated subscriptions. Every Nava tool opens fast and helps you take action in seconds.</p>
+        </div>
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold mb-3">02 · Human First</span>
+          <h3 class="font-display font-bold text-xl mb-2">Built Around Real Routines</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">Whether you have 10 minutes between meetings or 2 minutes before bedtime, our advice adapts to your actual life.</p>
+        </div>
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold mb-3">03 · Always Growing</span>
+          <h3 class="font-display font-bold text-xl mb-2">Modular & Open</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">Hosted cleanly on GitHub Pages so new mini-apps, guides, and consulting experiments launch continuously.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       INTERACTIVE "ASK NAVASIGHT" CONSULTING REQUEST FORM
+       ===================================================================== -->
+  <section id="inquire" class="py-16 sm:py-24 bg-nava-cream">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="rounded-3xl bg-white border border-amber-200 shadow-xl shadow-amber-900/5 p-6 sm:p-10">
+        <div class="max-w-2xl mb-8">
+          <span class="text-xs font-bold uppercase tracking-widest text-amber-600 block mb-2">Start a Conversation</span>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mb-2">
+            What can NavaSight help you improve today?
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600">
+            Pick a topic (or choose "Something Totally Random") and jot down what you're working on. Your note is saved locally in your browser so you can track your personal improvement requests anytime.
+          </p>
+        </div>
+
+        <form id="consultForm" class="space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="userName" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Your Name</label>
+              <input id="userName" type="text" required placeholder="e.g., Alex" class="w-full px-4 py-3 rounded-xl bg-nava-cream border border-amber-200 focus:border-amber-500 focus:outline-none text-sm" />
+            </div>
+            <div>
+              <label for="topicSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Area of Life</label>
+              <select id="topicSelect" class="w-full px-4 py-3 rounded-xl bg-nava-cream border border-amber-200 focus:border-amber-500 focus:outline-none text-sm">
+                <option value="Daily Habits & Mindset">🧠 Daily Habits & Mindset</option>
+                <option value="Health & Custom Fitness">💪 Health & Custom Fitness</option>
+                <option value="Everyday Tech & Organization">💻 Everyday Tech & Organization</option>
+                <option value="Family, Kids & Holiday Fun">🎄 Family, Kids & Holiday Fun</option>
+                <option value="Learning a New Skill">🎹 Learning a New Skill</option>
+                <option value="Something Totally Random">🎲 Something Totally Random</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="goalInput" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Your Goal or Question</label>
+            <textarea id="goalInput" rows="3" required placeholder="Tell us what you'd like to simplify, learn, or build..." class="w-full px-4 py-3 rounded-xl bg-nava-cream border border-amber-200 focus:border-amber-500 focus:outline-none text-sm"></textarea>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <button type="submit" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-sm shadow-md shadow-amber-500/20 transition-all cursor-pointer">
+              <span>Save Consulting Note</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <span id="formStatus" class="text-xs font-medium text-emerald-700 hidden"></span>
+          </div>
+        </form>
+
+        <!-- Saved Notes List (Stored in localStorage) -->
+        <div id="savedNotesWrapper" class="mt-8 pt-6 border-t border-amber-200/70 hidden">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Your Saved NavaSight Notes</h3>
+            <button id="clearNotesBtn" type="button" class="text-xs text-rose-600 hover:underline cursor-pointer">Clear list</button>
+          </div>
+          <ul id="savedNotesList" class="space-y-2.5"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       FOOTER
+       ===================================================================== -->
+  <footer class="bg-white border-t border-amber-200/70 py-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+      <div class="flex items-center gap-2.5">
+        <span class="font-display font-bold text-slate-900">Nava<span class="text-amber-600">Sight</span></span>
+        <span>·</span>
+        <span>Visionary Consulting for Everyday Life</span>
+      </div>
+      <div class="flex flex-wrap justify-center gap-4 text-xs font-medium">
+        <a href="./navapiano/" class="hover:text-amber-600">NavaPiano</a>
+        <a href="./navasport/" class="hover:text-amber-600">NavaSport</a>
+        <a href="./navaelf/" class="hover:text-amber-600">NavaElf</a>
+        <a href="./navalearn/" class="hover:text-amber-600">NavaLearn</a>
+        <a href="./navaworkout/" class="hover:text-amber-600">NavaWorkout</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       INTERACTIVE MODAL (USED FOR QUICK PREVIEWS & RANDOM LIFE TIPS)
+       ===================================================================== -->
+  <div id="navaModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-amber-200 shadow-2xl transform transition-all">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <div class="flex items-center gap-3">
+          <span id="modalIcon" class="text-3xl">💡</span>
+          <div>
+            <span id="modalBadge" class="text-[11px] font-bold uppercase tracking-wider text-amber-600 block">NavaSight Preview</span>
+            <h3 id="modalTitle" class="font-display font-extrabold text-xl text-slate-900">Title</h3>
+          </div>
+        </div>
+        <button id="closeModalBtn" type="button" aria-label="Close modal" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <p id="modalBody" class="text-sm sm:text-base text-slate-600 leading-relaxed mb-5"></p>
+
+      <div id="modalHighlights" class="p-4 rounded-2xl bg-nava-cream border border-amber-200/80 mb-6 space-y-2 text-xs sm:text-sm text-slate-700"></div>
+
+      <div class="flex items-center justify-end gap-3">
+        <button id="modalSecondaryBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold cursor-pointer">
+          Close
+        </button>
+        <a id="modalPrimaryLink" href="#" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs sm:text-sm font-bold shadow-sm">
+          Launch Subpage →
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       CLIENT-SIDE INTERACTIVITY SCRIPT
+       ===================================================================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Mobile Menu Toggle
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+
+      // 2. Ecosystem Category Filtering
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      const appCards = document.querySelectorAll('.app-card');
+
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const filter = btn.getAttribute('data-filter');
+
+          // Update active button styles
+          filterBtns.forEach(b => {
+            b.classList.remove('bg-slate-900', 'text-white');
+            b.classList.add('bg-amber-50', 'text-slate-700');
+          });
+          btn.classList.remove('bg-amber-50', 'text-slate-700');
+          btn.classList.add('bg-slate-900', 'text-white');
+
+          // Filter cards
+          appCards.forEach(card => {
+            const categories = card.getAttribute('data-category') || '';
+            if (filter === 'all' || categories.includes(filter)) {
+              card.classList.remove('hidden');
+            } else {
+              card.classList.add('hidden');
+            }
+          });
+        });
+      });
+
+      // 3. Modal System for Subpage Quick Previews & Random Life Tips
+      const modal = document.getElementById('navaModal');
+      const modalIcon = document.getElementById('modalIcon');
+      const modalBadge = document.getElementById('modalBadge');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalBody = document.getElementById('modalBody');
+      const modalHighlights = document.getElementById('modalHighlights');
+      const modalPrimaryLink = document.getElementById('modalPrimaryLink');
+      const modalSecondaryBtn = document.getElementById('modalSecondaryBtn');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+
+      const previewData = {
+        navapiano: {
+          icon: '🎹',
+          badge: 'Subpage · ./navapiano/',
+          title: 'NavaPiano — Interactive Piano Studio',
+          body: 'Designed for beginners and returning players who want immediate hands-on practice without heavy theory jargon.',
+          highlights: [
+            '• Playable on-screen piano keys with Web Audio synth tones',
+            '• Visual chord & major/minor scale highlighter',
+            '• 5-minute daily finger warmups and ear-training challenges'
+          ],
+          url: './navapiano/'
+        },
+        navasport: {
+          icon: '🏆',
+          badge: 'Subpage · ./navasport/',
+          title: 'NavaSport — Personal Sports Tracker',
+          body: 'Keep a clean, motivating record of recreational leagues, pickup games, running milestones, and match recaps.',
+          highlights: [
+            '• Quick game logger with win/loss, score, and MVP notes',
+            '• Automatic season win-rate and streak summaries',
+            '• Stored privately on your device with one-click export'
+          ],
+          url: './navasport/'
+        },
+        navaelf: {
+          icon: '🎄',
+          badge: 'Subpage · ./navaelf/',
+          title: 'NavaElf — Stress-Free Elf on a Shelf Ideas',
+          body: 'A lifesaver for busy December evenings—curated, kid-delighting Elf setups sorted by how many minutes you actually have.',
+          highlights: [
+            '• Filter by "2-Minute Rescue", "Kitchen Props", or "Funny Notes"',
+            '• Track which ideas you have already used this season',
+            '• Printable mini-notes and scavenger hunt clues'
+          ],
+          url: './navaelf/'
+        },
+        navalearn: {
+          icon: '✨',
+          badge: 'Subpage · ./navalearn/',
+          title: 'NavaLearn — Playful Early Learning',
+          body: 'Bright, calm, and completely ad-free interactive activities crafted to spark curiosity in young learners.',
+          highlights: [
+            '• Tap-friendly shape, color, counting, and letter games',
+            '• Positive audio/visual feedback with zero dark patterns',
+            '• Built for tablets, phones, and parent-child screen time'
+          ],
+          url: './navalearn/'
+        },
+        navaworkout: {
+          icon: '💪',
+          badge: 'Subpage · ./navaworkout/',
+          title: 'NavaWorkout — Custom Routines for You',
+          body: 'Stop scrolling endless fitness videos. Generate a tailored workout in seconds based on your equipment and schedule.',
+          highlights: [
+            '• Choose Bodyweight, Dumbbells, Kettlebell, or Full Gym',
+            '• Adjustable 10, 20, 30, or 45-minute smart interval timer',
+            '• Balanced warmups, strength blocks, and cooldown stretches'
+          ],
+          url: './navaworkout/'
+        }
+      };
+
+      const lifeTips = [
+        {
+          icon: '🧠',
+          badge: 'Mindset & Focus',
+          title: 'The 2-Minute Runway Rule',
+          body: 'Before ending your workday, spend 120 seconds writing down the single most important task for tomorrow morning. You will sleep calmer and start faster.',
+          highlights: ['• Eliminates morning decision fatigue', '• Keeps your to-do list realistic and human-sized']
+        },
+        {
+          icon: '💻',
+          badge: 'Everyday Tech',
+          title: 'Tame Notification Overload',
+          body: 'Turn off badge counters and banner alerts for every app except real humans (calls, texts, calendar). Check everything else on your own schedule.',
+          highlights: ['• Reclaims 30–45 minutes of fragmented attention daily', '• Keeps your phone a tool rather than a slot machine']
+        },
+        {
+          icon: '🏃',
+          badge: 'Health & Energy',
+          title: 'Exercise Snacks Beat Skipped Workouts',
+          body: 'No time for a full gym session? Do 10 squats, 10 pushups, and a 30-second stretch every time you refill your water glass.',
+          highlights: ['• Boosts afternoon circulation and focus', '• Builds consistency without needing extra calendar space']
+        },
+        {
+          icon: '🎹',
+          badge: 'Skill Building',
+          title: 'Practice at 60% Speed',
+          body: 'Whether learning a piano passage or a new sport movement, slowing down until you make zero mistakes wires accuracy twice as fast as rushing.',
+          highlights: ['• Prevents practicing bad muscle memory', '• Makes difficult skills feel effortless sooner']
+        }
+      ];
+
+      function openModal({ icon, badge, title, body, highlights, url }) {
+        modalIcon.textContent = icon;
+        modalBadge.textContent = badge;
+        modalTitle.textContent = title;
+        modalBody.textContent = body;
+        modalHighlights.innerHTML = highlights.map(item => `<div>${item}</div>`).join('');
+
+        if (url) {
+          modalPrimaryLink.href = url;
+          modalPrimaryLink.classList.remove('hidden');
+          modalSecondaryBtn.textContent = 'Back to Hub';
+        } else {
+          modalPrimaryLink.classList.add('hidden');
+          modalSecondaryBtn.textContent = 'Got It!';
+        }
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      document.querySelectorAll('.preview-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-preview');
+          if (previewData[key]) openModal(previewData[key]);
+        });
+      });
+
+      let lastTipIndex = -1;
+      document.getElementById('randomTipBtn').addEventListener('click', () => {
+        let idx = Math.floor(Math.random() * lifeTips.length);
+        if (idx === lastTipIndex) idx = (idx + 1) % lifeTips.length;
+        lastTipIndex = idx;
+        openModal(lifeTips[idx]);
+      });
+
+      closeModalBtn.addEventListener('click', closeModal);
+      modalSecondaryBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+      });
+
+      // 4. Local Consulting Note Saver (localStorage)
+      const consultForm = document.getElementById('consultForm');
+      const formStatus = document.getElementById('formStatus');
+      const savedNotesWrapper = document.getElementById('savedNotesWrapper');
+      const savedNotesList = document.getElementById('savedNotesList');
+      const clearNotesBtn = document.getElementById('clearNotesBtn');
+      const STORAGE_KEY = 'navasight_consult_notes_v1';
+
+      function renderNotes() {
+        try {
+          const notes = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+          if (notes.length === 0) {
+            savedNotesWrapper.classList.add('hidden');
+            return;
+          }
+          savedNotesWrapper.classList.remove('hidden');
+          savedNotesList.innerHTML = notes.map(note => `
+            <li class="p-3.5 rounded-xl bg-nava-cream border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+              <div>
+                <span class="font-bold text-slate-900">${escapeHtml(note.name)}</span>
+                <span class="mx-1.5 text-amber-500">•</span>
+                <span class="font-semibold text-amber-800">${escapeHtml(note.topic)}</span>
+                <p class="text-slate-600 mt-1">${escapeHtml(note.goal)}</p>
+              </div>
+              <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(note.date)}</span>
+            </li>
+          `).join('');
+        } catch (err) {
+          console.error('Could not load saved notes:', err);
+        }
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      consultForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('userName').value.trim();
+        const topic = document.getElementById('topicSelect').value;
+        const goal = document.getElementById('goalInput').value.trim();
+        if (!name || !goal) return;
+
+        try {
+          const notes = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+          notes.unshift({
+            name,
+            topic,
+            goal,
+            date: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(notes.slice(0, 10)));
+          consultForm.reset();
+          formStatus.textContent = '✓ Saved to your NavaSight personal board!';
+          formStatus.classList.remove('hidden');
+          setTimeout(() => formStatus.classList.add('hidden'), 4000);
+          renderNotes();
+        } catch (err) {
+          console.error('Storage error:', err);
+        }
+      });
+
+      clearNotesBtn.addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        renderNotes();
+      });
+
+      renderNotes();
+    });
+  </script>
+</body>
+</html>
