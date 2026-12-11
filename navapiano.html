@@ -19,7 +19,7 @@
       user-select: none;
     }
 
-    input {
+    input, select, textarea {
       user-select: text;
     }
 
@@ -230,7 +230,7 @@
       </a>
 
       <!-- Active User Profile & Star Rank Pill -->
-      <button id="openProfileTrackerBtn" title="View Repertoire Memory, Stars & Switch Profile"
+      <button id="openProfileTrackerBtn" type="button" title="View Repertoire Memory, Stars & Switch Profile"
         class="flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 border border-amber-500/40 rounded-xl px-2.5 py-1.5 transition shrink-0 cursor-pointer">
         <span id="headerAvatar" class="text-base leading-none">🎹</span>
         <div class="text-left leading-tight hidden sm:block">
@@ -249,7 +249,7 @@
       </select>
 
       <!-- Import / Custom MIDI Modal Button -->
-      <button id="openLibraryBtn"
+      <button id="openLibraryBtn" type="button"
         class="flex items-center gap-1 bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-extrabold text-xs px-2.5 py-2 rounded-xl shadow-md shadow-amber-500/15 transition shrink-0 cursor-pointer">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
@@ -259,7 +259,7 @@
       </button>
 
       <!-- NavaPiano Folder Button -->
-      <button id="openFolderBtn" title="On My iPad > NavaPiano Folder"
+      <button id="openFolderBtn" type="button" title="On My iPad > NavaPiano Folder"
         class="flex items-center gap-1 bg-slate-800/90 hover:bg-slate-700 text-amber-300 border border-slate-700/80 font-semibold text-xs px-2 py-2 rounded-xl transition shrink-0 cursor-pointer">
         <span>📁</span>
         <span id="folderCountBadge" class="bg-amber-500/20 text-amber-300 text-[10px] font-bold px-1.5 py-0.5 rounded-md">0</span>
@@ -270,12 +270,12 @@
     <div class="flex items-center gap-1.5">
       <!-- Play / Pause / Restart -->
       <div class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800">
-        <button id="playPauseBtn" title="Play / Pause / Guide"
+        <button id="playPauseBtn" type="button" title="Play / Pause / Guide"
           class="flex items-center gap-1 bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer">
           <span id="playIcon">🎹</span>
           <span id="playLabel" class="hidden xl:inline">Pre-Lit</span>
         </button>
-        <button id="restartBtn" title="Restart Song"
+        <button id="restartBtn" type="button" title="Restart Song"
           class="text-slate-300 hover:text-white hover:bg-slate-800 text-xs font-bold px-2 py-1.5 rounded-lg transition cursor-pointer">
           ↺
         </button>
@@ -283,15 +283,15 @@
 
       <!-- 3-Way Mode Toggle: Learn Mode | Challenge (Stars) | Self-Play -->
       <div class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800 text-[11px] sm:text-xs font-extrabold">
-        <button id="modeLearn"
+        <button id="modeLearn" type="button"
           class="px-2 sm:px-2.5 py-1.5 rounded-lg transition cursor-pointer bg-rose-500 text-white shadow">
           Learn
         </button>
-        <button id="modeChallenge" title="Unlit keys — earn stars at 80%+ accuracy!"
+        <button id="modeChallenge" type="button" title="Unlit keys — earn stars at 80%+ accuracy!"
           class="px-2 sm:px-2.5 py-1.5 rounded-lg transition cursor-pointer text-amber-300 hover:text-white flex items-center gap-1">
           <span>★ Challenge</span>
         </button>
-        <button id="modeSelfPlay"
+        <button id="modeSelfPlay" type="button"
           class="px-2 sm:px-2.5 py-1.5 rounded-lg transition cursor-pointer text-slate-400 hover:text-white">
           Self-Play
         </button>
@@ -299,19 +299,19 @@
 
       <!-- Difficulty Selector -->
       <div class="hidden lg:flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs font-bold">
-        <button data-diff="easy" class="diff-btn px-2 py-1.5 rounded-lg transition cursor-pointer bg-emerald-500 text-slate-950">
+        <button type="button" data-diff="easy" class="diff-btn px-2 py-1.5 rounded-lg transition cursor-pointer bg-emerald-500 text-slate-950">
           Easy <span class="text-[10px] opacity-80">1★</span>
         </button>
-        <button data-diff="medium" class="diff-btn px-2 py-1.5 rounded-lg transition cursor-pointer text-slate-400 hover:text-white">
+        <button type="button" data-diff="medium" class="diff-btn px-2 py-1.5 rounded-lg transition cursor-pointer text-slate-400 hover:text-white">
           Med <span class="text-[10px] opacity-80">2★</span>
         </button>
-        <button data-diff="advanced" class="diff-btn px-2 py-1.5 rounded-lg transition cursor-pointer text-slate-400 hover:text-white">
+        <button type="button" data-diff="advanced" class="diff-btn px-2 py-1.5 rounded-lg transition cursor-pointer text-slate-400 hover:text-white">
           Adv <span class="text-[10px] opacity-80">5★</span>
         </button>
       </div>
     </div>
 
-    <!-- Right: Streak + Metronome + Tempo + Labels -->
+    <!-- Right: Streak + Metronome + Tempo + Labels + Settings -->
     <div class="flex items-center gap-1.5 shrink-0">
       <!-- Compact Difficulty Dropdown for smaller screens -->
       <select id="mobileDiffSelect" aria-label="Difficulty"
@@ -329,26 +329,26 @@
       </div>
 
       <!-- Metronome Toggle -->
-      <button id="metronomeBtn" title="Toggle Metronome Pulse"
+      <button id="metronomeBtn" type="button" title="Toggle Metronome Pulse"
         class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-bold px-2 py-1.5 rounded-xl transition cursor-pointer">
         ⏱
       </button>
 
       <!-- Tempo Selector -->
       <div class="hidden xl:flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800 text-[11px] font-bold">
-        <button data-tempo="0.5" class="tempo-btn px-1.5 py-1 rounded-lg text-slate-400 hover:text-white cursor-pointer">0.5x</button>
-        <button data-tempo="0.75" class="tempo-btn px-1.5 py-1 rounded-lg text-slate-400 hover:text-white cursor-pointer">0.75x</button>
-        <button data-tempo="1" class="tempo-btn px-1.5 py-1 rounded-lg bg-slate-700 text-white cursor-pointer">1x</button>
+        <button type="button" data-tempo="0.5" class="tempo-btn px-1.5 py-1 rounded-lg text-slate-400 hover:text-white cursor-pointer">0.5x</button>
+        <button type="button" data-tempo="0.75" class="tempo-btn px-1.5 py-1 rounded-lg text-slate-400 hover:text-white cursor-pointer">0.75x</button>
+        <button type="button" data-tempo="1" class="tempo-btn px-1.5 py-1 rounded-lg bg-slate-700 text-white cursor-pointer">1x</button>
       </div>
 
       <!-- Key Labels Toggle -->
-      <button id="toggleLabelsBtn" title="Toggle Note Names on Keys"
+      <button id="toggleLabelsBtn" type="button" title="Toggle Note Names on Keys"
         class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-bold px-2 py-1.5 rounded-xl transition cursor-pointer">
         ABC
       </button>
 
       <!-- Settings Modal Button (Master Code 9999 & App Options) -->
-      <button id="openSettingsBtn" title="Settings & Master Override (9999)"
+      <button id="openSettingsBtn" type="button" title="Settings & Master Override (9999)"
         class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold px-2 py-1.5 rounded-xl transition cursor-pointer">
         ⚙
       </button>
@@ -364,7 +364,7 @@
         Welcome to NavaPiano, <strong id="welcomeUserName">Pianist</strong>! Practice with pre-lit keys in <strong>Learn Mode</strong>, then switch to <strong>★ Challenge Mode</strong> (unlit keys) to master songs &amp; earn stars!
       </span>
     </div>
-    <button id="dismissWelcomeBtn"
+    <button id="dismissWelcomeBtn" type="button"
       class="bg-slate-950 text-white text-xs font-bold px-3 py-1 rounded-lg hover:bg-slate-800 shrink-0 cursor-pointer">
       Got it!
     </button>
@@ -394,17 +394,17 @@
 
     <!-- Right Controls: Hand Isolation + Challenge Accuracy -->
     <div class="hidden lg:flex items-center gap-2 absolute right-3.5 top-1/2 -translate-y-1/2">
+      <!-- Hand Isolation Toggle (Visible in Medium & Advanced) -->
+      <div id="handIsolationGroup" class="hidden items-center bg-slate-900/90 border border-slate-700 rounded-xl p-0.5 text-[11px] font-bold">
+        <button type="button" data-hand="both" class="hand-btn px-2 py-0.5 rounded bg-slate-700 text-white cursor-pointer">Both</button>
+        <button type="button" data-hand="rh" class="hand-btn px-2 py-0.5 rounded text-slate-300 hover:text-white cursor-pointer">RH Only</button>
+        <button type="button" data-hand="lh" class="hand-btn px-2 py-0.5 rounded text-slate-300 hover:text-white cursor-pointer">LH Only</button>
+      </div>
+
       <!-- Challenge Live Accuracy Meter -->
       <div id="challengeAccuracyPill" class="hidden items-center gap-1.5 bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-extrabold px-2.5 py-1 rounded-full">
         <span>★ Accuracy:</span>
-      <!-- Challenge Mode Banner Pill + Quick Recall 4-Bar Hint -->
-      <div id="challengePromptBanner"
-        class="hidden absolute top-2 right-3 bg-amber-500 text-slate-950 text-xs sm:text-sm font-black pl-3.5 pr-1.5 py-1 rounded-full shadow-xl border-2 border-slate-900/20 flex items-center gap-2">
-        <span>★ Challenge: Play from Memory!</span>
-        <button id="quickRecallBtn" title="Preview the next 4 bars as a quick memory hint"
-          class="bg-slate-950 hover:bg-slate-800 text-amber-300 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full transition cursor-pointer">
-          💡 Quick Recall (4 Bars)
-        </button>
+        <span id="challengeAccuracyVal">100%</span>
       </div>
     </div>
   </section>
@@ -477,8 +477,8 @@
       <!-- A-B Measure Loop Quick Controls (Top Left of Sheet Canvas) -->
       <div class="absolute top-2 left-3 flex items-center gap-1 bg-slate-900/85 text-white text-[10px] font-bold px-2 py-1 rounded-lg shadow">
         <span>Loop:</span>
-        <button id="loopToggleBtn" class="px-1.5 py-0.5 rounded bg-slate-700 hover:bg-amber-500 hover:text-slate-950 transition cursor-pointer">OFF</button>
-        <button id="loopBarsBtn" class="hidden px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold cursor-pointer">Bars 1–2</button>
+        <button id="loopToggleBtn" type="button" class="px-1.5 py-0.5 rounded bg-slate-700 hover:bg-amber-500 hover:text-slate-950 transition cursor-pointer">OFF</button>
+        <button id="loopBarsBtn" type="button" class="hidden px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold cursor-pointer">Bars 1–2</button>
       </div>
 
       <!-- Learn Mode Prompt Overlay Pill -->
@@ -488,10 +488,14 @@
         <span id="learnTargetNoteNames" class="underline text-amber-200">C4</span>
       </div>
 
-      <!-- Challenge Mode Banner Pill -->
+      <!-- Challenge Mode Banner Pill + Quick Recall 4-Bar Hint -->
       <div id="challengePromptBanner"
-        class="hidden absolute top-2 right-3 bg-amber-500 text-slate-950 text-xs sm:text-sm font-black px-3.5 py-1 rounded-full shadow-xl border-2 border-slate-900/20 flex items-center gap-1.5">
-        <span>★ Challenge Mode: Play from Memory!</span>
+        class="hidden absolute top-2 right-3 bg-amber-500 text-slate-950 text-xs sm:text-sm font-black pl-3.5 pr-1.5 py-1 rounded-full shadow-xl border-2 border-slate-900/20 flex items-center gap-2">
+        <span>★ Challenge: Play from Memory!</span>
+        <button id="quickRecallBtn" type="button" title="Preview the next 4 bars as a quick memory hint"
+          class="bg-slate-950 hover:bg-slate-800 text-amber-300 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full transition cursor-pointer">
+          💡 Quick Recall (4 Bars)
+        </button>
       </div>
     </div>
   </section>
@@ -503,8 +507,8 @@
       <span>Keyboard Range: <strong id="rangeLabel" class="text-amber-400">C3 – C6 (3 Octaves)</strong></span>
       <div class="flex items-center gap-2">
         <span class="hidden sm:inline text-slate-500">Keys: A–K (White) • W,E,T,Y,U (Black)</span>
-        <button id="octaveDownBtn" class="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-white rounded cursor-pointer">◀ Octave -</button>
-        <button id="octaveUpBtn" class="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-white rounded cursor-pointer">Octave + ▶</button>
+        <button id="octaveDownBtn" type="button" class="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-white rounded cursor-pointer">◀ Octave -</button>
+        <button id="octaveUpBtn" type="button" class="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-white rounded cursor-pointer">Octave + ▶</button>
       </div>
     </div>
 
@@ -526,9 +530,15 @@
           </div>
           <p class="text-xs text-slate-400 mt-0.5">Select one of up to 9 profiles to track stars, rank, and mastered songs.</p>
         </div>
-        <span id="profileSlotCounter" class="text-xs font-extrabold px-3 py-1.5 rounded-full bg-slate-800 text-amber-300 border border-slate-700 self-start sm:self-center">
-          0 / 9 Slots Used
-        </span>
+        <div class="flex items-center gap-2 self-start sm:self-center">
+          <span id="profileSlotCounter" class="text-xs font-extrabold px-3 py-1.5 rounded-full bg-slate-800 text-amber-300 border border-slate-700">
+            0 / 9 Slots Used
+          </span>
+          <button id="startupOpenSettingsBtn" type="button" title="Settings & Master Override (9999)"
+            class="text-xs font-bold px-2.5 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">
+            ⚙ Settings
+          </button>
+        </div>
       </div>
 
       <div class="p-5 overflow-y-auto flex-1 space-y-5">
@@ -570,9 +580,67 @@
 
         <div id="profileLimitWarning" class="hidden bg-rose-500/15 border border-rose-500/40 rounded-2xl p-4 text-xs font-bold text-rose-300 flex items-center justify-between gap-3">
           <span>⚠️ Maximum of 9 profiles reached! Delete a profile slot (✕) above or use Master Code <strong>9999</strong> in Settings.</span>
-          <button id="limitOpenSettingsBtn" class="bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/40 px-3 py-1.5 rounded-xl shrink-0 cursor-pointer">
+          <button id="limitOpenSettingsBtn" type="button" class="bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/40 px-3 py-1.5 rounded-xl shrink-0 cursor-pointer">
             ⚙ Settings
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PROFILE REPERTOIRE MEMORY & RANK TRACKER ==================== -->
+  <div id="repertoireModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#121826] border border-slate-700 rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-800 bg-[#0d121d] flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span id="repAvatar" class="text-3xl">🎹</span>
+          <div>
+            <h2 id="repUserName" class="text-lg font-black text-white">Player</h2>
+            <span id="repRankBadge" class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+              Rookie Pianist
+            </span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="switchProfileBtn" type="button"
+            class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-bold px-3 py-2 rounded-xl cursor-pointer">
+            ⇄ Switch Profile
+          </button>
+          <button id="closeRepertoireBtn" type="button"
+            class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <div class="p-5 overflow-y-auto flex-1 space-y-5">
+        <!-- Star Rank Progress Card -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Star Rank Progress</span>
+            <span id="repTotalStars" class="text-lg font-black text-amber-400">0 ★</span>
+          </div>
+          <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
+            <div id="repRankProgressBar" class="h-full bg-gradient-to-r from-amber-500 to-rose-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="flex justify-between text-[11px] font-semibold text-slate-400">
+            <span id="repCurrentRankLabel">Current: Rookie Pianist</span>
+            <span id="repNextRankLabel">Next: Rising Musician (3 ★)</span>
+          </div>
+          <div class="pt-1 text-[11px] text-slate-400 border-t border-slate-800/80 flex flex-wrap gap-3">
+            <span>Challenge Rewards:</span>
+            <span class="text-emerald-400 font-bold">Easy = 1★</span>
+            <span class="text-sky-400 font-bold">Medium = 2★</span>
+            <span class="text-rose-400 font-bold">Advanced = 5★</span>
+          </div>
+        </div>
+
+        <!-- Mastered Songs in Repertoire Memory -->
+        <div>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-400 mb-2.5">
+            🧠 Mastered Songs in Repertoire Memory
+          </h3>
+          <div id="masteredSongsList" class="space-y-2">
+            <!-- Populated dynamically -->
+          </div>
         </div>
       </div>
     </div>
@@ -617,7 +685,7 @@
             <p class="text-[11px] text-slate-400">Master override code &amp; profile management</p>
           </div>
         </div>
-        <button id="closeSettingsBtn"
+        <button id="closeSettingsBtn" type="button"
           class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">✕</button>
       </div>
 
@@ -648,7 +716,7 @@
         <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Manage &amp; Remove Profiles</h3>
-            <button id="masterClearAllProfilesBtn" disabled
+            <button id="masterClearAllProfilesBtn" type="button" disabled
               class="disabled:opacity-40 disabled:cursor-not-allowed bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 text-[11px] font-extrabold px-2.5 py-1 rounded-lg transition cursor-pointer">
               Remove All Profiles
             </button>
@@ -665,7 +733,7 @@
             Export all 9 profiles, stars, mastered songs, and saved NavaPiano folder songs to a JSON file, or restore a backup on another iPad.
           </p>
           <div class="flex flex-wrap gap-2 pt-1">
-            <button id="exportBackupBtn"
+            <button id="exportBackupBtn" type="button"
               class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs px-3.5 py-2 rounded-xl cursor-pointer transition">
               ⬇ Export Backup (.JSON)
             </button>
@@ -693,11 +761,11 @@
         <div id="victoryRankText" class="text-xs font-semibold text-slate-400 pt-1">Rank: Rookie Pianist</div>
       </div>
       <div class="flex gap-2.5 pt-1">
-        <button id="victoryPlayAgainBtn"
+        <button id="victoryPlayAgainBtn" type="button"
           class="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs py-3 rounded-xl cursor-pointer">
           Play Next Difficulty
         </button>
-        <button id="victoryCloseBtn"
+        <button id="victoryCloseBtn" type="button"
           class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs py-3 rounded-xl cursor-pointer">
           Awesome!
         </button>
@@ -716,18 +784,18 @@
           </h2>
           <p class="text-xs text-slate-400">Upload .MID/.KAR files, give your song a custom name, and save to NavaPiano</p>
         </div>
-        <button id="closeLibraryBtn" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center cursor-pointer">✕</button>
+        <button id="closeLibraryBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center cursor-pointer">✕</button>
       </div>
 
       <!-- Modal Tabs -->
       <div class="flex border-b border-slate-800 bg-[#111622] px-4 pt-2 gap-2 text-xs sm:text-sm font-bold">
-        <button data-tab="tab-upload" class="modal-tab px-3.5 py-2.5 rounded-t-xl bg-[#131926] text-amber-400 border-t border-x border-slate-700 cursor-pointer">
+        <button type="button" data-tab="tab-upload" class="modal-tab px-3.5 py-2.5 rounded-t-xl bg-[#131926] text-amber-400 border-t border-x border-slate-700 cursor-pointer">
           1. Upload &amp; Name MIDI
         </button>
-        <button data-tab="tab-libraries" class="modal-tab px-3.5 py-2.5 rounded-t-xl text-slate-400 hover:text-white cursor-pointer">
+        <button type="button" data-tab="tab-libraries" class="modal-tab px-3.5 py-2.5 rounded-t-xl text-slate-400 hover:text-white cursor-pointer">
           2. Free MIDI Libraries
         </button>
-        <button data-tab="tab-extractor" class="modal-tab px-3.5 py-2.5 rounded-t-xl text-slate-400 hover:text-white cursor-pointer">
+        <button type="button" data-tab="tab-extractor" class="modal-tab px-3.5 py-2.5 rounded-t-xl text-slate-400 hover:text-white cursor-pointer">
           3. Audio / YouTube Extractor
         </button>
       </div>
@@ -771,11 +839,11 @@
             </div>
 
             <div class="flex flex-col sm:flex-row gap-2 pt-1">
-              <button id="confirmSaveCustomSongBtn"
+              <button id="confirmSaveCustomSongBtn" type="button"
                 class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm py-2.5 px-4 rounded-xl shadow-lg cursor-pointer transition">
                 Save to NavaPiano Folder &amp; Play
               </button>
-              <button id="cancelCustomSongBtn"
+              <button id="cancelCustomSongBtn" type="button"
                 class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer">
                 Cancel
               </button>
@@ -811,7 +879,7 @@
               <div class="flex flex-col sm:flex-row gap-2">
                 <input id="sampleSongNameInput" type="text" maxlength="60" value="Für Elise (Beethoven Theme)"
                   class="flex-1 bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-white focus:outline-none" />
-                <button id="loadSampleMidiBtn"
+                <button id="loadSampleMidiBtn" type="button"
                   class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs px-4 py-2.5 rounded-xl shrink-0 cursor-pointer shadow">
                   + Save to NavaPiano &amp; Play
                 </button>
@@ -887,67 +955,58 @@
               <div class="flex items-center justify-between">
                 <span class="font-extrabold text-sm text-sky-400">Klangio Piano2Notes</span>
                 <span class="text-xs text-sky-300">Link / Audio ↗</span>
-      // Challenge Mode Banner Pill
-      const challengeBanner = document.getElementById('challengePromptBanner');
-      if (state.mode === 'challenge') {
-        challengeBanner.classList.remove('hidden');
-      } else {
-        challengeBanner.classList.add('hidden');
-      }
+              </div>
+              <p class="text-xs text-slate-400 mt-1.5">
+                Transcribes solo piano performances from audio or video URLs into downloadable <code class="text-slate-200">.mid</code> sheet files.
+              </p>
+            </a>
+          </div>
+        </div>
 
-      // Learn Mode Prompt Pill
-      const learnBanner = document.getElementById('learnPromptBanner');
-      if (state.mode === 'learn' && state.currentStepIndex < steps.length) {
-        const names = [...state.activeGuideRh, ...state.activeGuideLh].map(midiToNoteName).join(' + ');
-        document.getElementById('learnTargetNoteNames').textContent = names;
-        learnBanner.classList.remove('hidden');
-      } else {
-        learnBanner.classList.add('hidden');
-      }
-    }
+      </div>
+    </div>
+  </div>
 
-    // Quick Recall: briefly plays & flashes the upcoming 4 bars in Challenge Mode
-    let recallActive = false;
-    function triggerQuickRecall() {
-      if (recallActive) return;
-      const steps = getCurrentSteps();
-      if (state.currentStepIndex >= steps.length) return;
+  <!-- ==================== DRAWER: LOCAL IPAD NAVAPIANO FOLDER ==================== -->
+  <div id="folderDrawer" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex justify-end">
+    <div class="w-full max-w-md bg-[#111622] border-l border-slate-800 h-full flex flex-col shadow-2xl">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-[#0d111a]">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">📁</span>
+          <div>
+            <h2 class="text-sm font-extrabold text-white">Files &gt; On My iPad &gt; NavaPiano</h2>
+            <p class="text-[11px] text-slate-400">Local saved &amp; named MIDI songs on this device</p>
+          </div>
+        </div>
+        <button id="closeFolderBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">✕</button>
+      </div>
 
-      const song = getCurrentSong();
-      const startBeat = steps[state.currentStepIndex].t;
-      const recallSteps = steps.slice(state.currentStepIndex).filter(s => s.t < startBeat + 8);
-      if (recallSteps.length === 0) return;
+      <div id="folderList" class="p-4 flex-1 overflow-y-auto space-y-2.5">
+        <!-- Populated dynamically -->
+      </div>
 
-      recallActive = true;
-      synth.ensureContext();
-      showToast('💡 Playing 4-bar memory hint...');
-      const beatSec = 60 / (song.bpm * state.tempoMult);
+      <div class="p-4 border-t border-slate-800 bg-[#0d111a]">
+        <button id="drawerAddMidiBtn" type="button" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs py-3 rounded-xl shadow cursor-pointer">
+          + Upload &amp; Name .MID / .KAR Song
+        </button>
+      </div>
+    </div>
+  </div>
 
-      recallSteps.forEach((st) => {
-        const delayMs = Math.max(0, (st.t - startBeat) * beatSec * 1000);
-        setTimeout(() => {
-          triggerStepAudio(st);
-          st.rh.forEach(m => {
-            const el = state.keyElements.get(m);
-            if (el) {
-              el.classList.add('guide-rh');
-              setTimeout(() => el.classList.remove('guide-rh'), 280);
-            }
-          });
-          st.lh.forEach(m => {
-            const el = state.keyElements.get(m);
-            if (el) {
-              el.classList.add('guide-lh');
-              setTimeout(() => el.classList.remove('guide-lh'), 280);
-            }
-          });
-        }, delayMs);
-      });
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white border border-amber-400/50 px-4 py-2.5 rounded-full text-xs font-bold shadow-2xl">
+  </div>
 
-      const totalMs = Math.max(800, ((recallSteps[recallSteps.length - 1].t - startBeat) + 1) * beatSec * 1000);
-      setTimeout(() => {
-        recallActive = false;
-      }, totalMs);
+  <!-- ==================== JAVASCRIPT ENGINE ==================== -->
+  <script>
+    // -------------------- 1. MUSIC THEORY & MIDI UTILITIES --------------------
+    const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const WHITE_SEMITONES = new Set([0, 2, 4, 5, 7, 9, 11]);
+
+    function midiToNoteName(midi) {
+      const name = NOTE_NAMES[midi % 12];
+      const octave = Math.floor(midi / 12) - 1;
+      return `${name}${octave}`;
     }
 
     function isBlackKey(midi) {
@@ -1775,7 +1834,7 @@
       pendingDeleteProfileId: null,
       masterOverrideUnlocked: false,
       savedSongs: loadSavedSongs(),
-      pendingParsedSong: null, // Holds parsed MIDI awaiting user custom Song Name confirmation
+      pendingParsedSong: null,
       currentSongId: 'builtin-twinkle',
       difficulty: 'easy',        // 'easy' | 'medium' | 'advanced'
       mode: 'learn',             // 'learn' | 'challenge' | 'self-play'
@@ -1855,7 +1914,7 @@
               <div class="text-[10px] text-slate-400">${masteredCount} song${masteredCount === 1 ? '' : 's'} in memory</div>
             </div>
           </div>
-          <button data-delete-profile="${prof.id}" title="${hasPin ? 'Enter PIN to Delete Profile' : 'Delete Profile Slot'}"
+          <button type="button" data-delete-profile="${prof.id}" title="${hasPin ? 'Enter PIN to Delete Profile' : 'Delete Profile Slot'}"
             class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-400 hover:text-white text-xs font-bold flex items-center justify-center shrink-0 cursor-pointer">
             ✕
           </button>
@@ -1919,13 +1978,11 @@
       const target = state.profiles.find(p => p.id === profileId);
       if (!target) return;
 
-      // Master override code "9999" unlocked in Settings allows removing any profile without PIN
       if (state.masterOverrideUnlocked) {
         executeProfileDeletion(profileId);
         return;
       }
 
-      // If profile has a 4-digit PIN set, prompt for that PIN before deleting
       if (target.pin && /^\d{4}$/.test(target.pin)) {
         state.pendingDeleteProfileId = profileId;
         document.getElementById('pinVerifySubtitle').textContent =
@@ -1977,7 +2034,7 @@
               <div class="text-[10px] text-slate-400">${pinLabel} • ★ ${prof.stars || 0}</div>
             </div>
           </div>
-          <button data-settings-remove="${prof.id}"
+          <button type="button" data-settings-remove="${prof.id}"
             class="bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 text-[11px] font-bold px-2.5 py-1 rounded-lg transition cursor-pointer shrink-0">
             ${state.masterOverrideUnlocked ? 'Remove (9999)' : (prof.pin ? 'Verify PIN' : 'Remove')}
           </button>
@@ -1998,6 +2055,7 @@
       document.getElementById('profileStartupModal').classList.add('hidden');
       updateHeaderProfileUI();
       populateSongDropdown();
+      resizeSheetCanvas();
 
       // Show one-time welcome banner only on first login
       const welcomeBanner = document.getElementById('firstTimeWelcomeBanner');
@@ -2011,7 +2069,7 @@
       }
 
       resetPlayback();
-      showToast(`Welcome back, ${prof.name}!`);
+      showToast(`Welcome, ${prof.name}! Tap the lit key to start.`);
     }
 
     function updateHeaderProfileUI() {
@@ -2347,7 +2405,6 @@
           updateChallengeAccuracyUI();
         }
 
-        // Play isolated companion hand automatically on first note hit of step
         if (state.learnCompletedNotes.size === 0 && autoNotes.length > 0) {
           autoNotes.forEach(m => synth.playNote(m, 0.55, 0.65));
         }
@@ -2371,7 +2428,6 @@
             state.currentBeat = steps[state.currentStepIndex].t;
             prepareCurrentStepGuides();
           } else {
-            // Reached end of song!
             state.currentBeat = steps[steps.length - 1].t + steps[steps.length - 1].d;
             state.isPlaying = false;
             clearAllKeyGuides();
@@ -2395,7 +2451,6 @@
           syncKeyHighlights();
         }
       } else {
-        // Missed note
         state.streak = 0;
         document.getElementById('streakCount').textContent = '0';
         if (state.mode === 'challenge') {
@@ -2435,7 +2490,6 @@
         if (badge) badge.classList.add('hidden');
         if (finger) finger.classList.add('hidden');
 
-        // Challenge mode leaves keys completely unlit so user plays from memory!
         if (isChallenge) return;
 
         if (state.activeGuideRh.has(midi) && !state.learnCompletedNotes.has(midi)) {
@@ -2469,7 +2523,6 @@
       if (state.currentStepIndex >= steps.length) return;
       const step = steps[state.currentStepIndex];
 
-      // Auto-shift octave in Advanced mode if needed
       if (state.difficulty === 'advanced') {
         const allStepNotes = [...step.rh, ...step.lh];
         const minNote = Math.min(...allStepNotes);
@@ -2515,6 +2568,50 @@
         learnBanner.classList.add('hidden');
         challengeBanner.classList.add('hidden');
       }
+    }
+
+    // Quick Recall: briefly plays & flashes the upcoming 4 bars in Challenge Mode
+    let recallActive = false;
+    function triggerQuickRecall() {
+      if (recallActive) return;
+      const steps = getCurrentSteps();
+      if (state.currentStepIndex >= steps.length) return;
+
+      const song = getCurrentSong();
+      const startBeat = steps[state.currentStepIndex].t;
+      const recallSteps = steps.slice(state.currentStepIndex).filter(s => s.t < startBeat + 8);
+      if (recallSteps.length === 0) return;
+
+      recallActive = true;
+      synth.ensureContext();
+      showToast('💡 Playing 4-bar memory hint...');
+      const beatSec = 60 / (song.bpm * state.tempoMult);
+
+      recallSteps.forEach((st) => {
+        const delayMs = Math.max(0, (st.t - startBeat) * beatSec * 1000);
+        setTimeout(() => {
+          triggerStepAudio(st);
+          st.rh.forEach(m => {
+            const el = state.keyElements.get(m);
+            if (el) {
+              el.classList.add('guide-rh');
+              setTimeout(() => el.classList.remove('guide-rh'), 280);
+            }
+          });
+          st.lh.forEach(m => {
+            const el = state.keyElements.get(m);
+            if (el) {
+              el.classList.add('guide-lh');
+              setTimeout(() => el.classList.remove('guide-lh'), 280);
+            }
+          });
+        }, delayMs);
+      });
+
+      const totalMs = Math.max(800, ((recallSteps[recallSteps.length - 1].t - startBeat) + 1) * beatSec * 1000);
+      setTimeout(() => {
+        recallActive = false;
+      }, totalMs);
     }
 
     function triggerStepAudio(step) {
@@ -2580,8 +2677,8 @@
     function resizeSheetCanvas() {
       const rect = canvas.parentElement.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
+      canvas.width = Math.max(1, rect.width * dpr);
+      canvas.height = Math.max(1, rect.height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
@@ -2603,9 +2700,8 @@
       const bottomLineY = staffTop + staffHeight;
 
       const playheadX = Math.min(115, width * 0.16);
-      const pixelsPerBeat = 72; // Tight horizontal spacing so many upcoming notes stay visible
+      const pixelsPerBeat = 72;
 
-      // Highlight A-B Loop region if enabled
       if (state.loopEnabled) {
         const lx1 = playheadX + (state.loopStartBeat - state.currentBeat) * pixelsPerBeat;
         const lx2 = playheadX + (state.loopEndBeat - state.currentBeat) * pixelsPerBeat;
@@ -2613,7 +2709,6 @@
         ctx.fillRect(lx1, 0, Math.max(0, lx2 - lx1), height);
       }
 
-      // Draw 5 horizontal staff lines
       ctx.strokeStyle = '#64748b';
       ctx.lineWidth = 1.25;
       for (let i = 0; i < 5; i++) {
@@ -2624,7 +2719,6 @@
         ctx.stroke();
       }
 
-      // Measure bar lines every 4 beats
       const steps = getCurrentSteps();
       const maxBeat = steps.length > 0 ? steps[steps.length - 1].t + 8 : 32;
       ctx.strokeStyle = '#cbd5e1';
@@ -2639,7 +2733,6 @@
         }
       }
 
-      // Playhead Vertical Guide Line
       ctx.strokeStyle = '#ff5a5f';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
@@ -2655,7 +2748,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Draw Notes
       steps.forEach((step, idx) => {
         const x = playheadX + (step.t - state.currentBeat) * pixelsPerBeat;
         if (x < -40 || x > width + 60) return;
@@ -2762,7 +2854,6 @@
         const beatsPerSec = (song.bpm * state.tempoMult) / 60;
         state.currentBeat += dtSec * beatsPerSec;
 
-        // Metronome click on quarter-note beats
         if (state.metronomeOn) {
           const wholeBeat = Math.floor(state.currentBeat);
           if (wholeBeat !== state.lastMetronomeBeat) {
@@ -2771,7 +2862,6 @@
           }
         }
 
-        // Loop wraparound in Self-Play
         if (state.loopEnabled && state.currentBeat >= state.loopEndBeat) {
           state.currentBeat = state.loopStartBeat;
           const loopIdx = steps.findIndex(s => s.t >= state.loopStartBeat);
@@ -2869,10 +2959,10 @@
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button data-load-id="${song.id}" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] px-2.5 py-1.5 rounded-lg cursor-pointer">
+            <button type="button" data-load-id="${song.id}" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] px-2.5 py-1.5 rounded-lg cursor-pointer">
               Open
             </button>
-            <button data-del-id="${song.id}" title="Delete from NavaPiano Folder" class="bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white font-bold text-[11px] px-2 py-1.5 rounded-lg cursor-pointer">
+            <button type="button" data-del-id="${song.id}" title="Delete from NavaPiano Folder" class="bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white font-bold text-[11px] px-2 py-1.5 rounded-lg cursor-pointer">
               ✕
             </button>
           </div>
@@ -3042,7 +3132,6 @@
       toastTimer = setTimeout(() => t.classList.add('hidden'), 3400);
     }
 
-    // Process an uploaded/dropped MIDI File and open the inline Song Name prompt card
     async function handleIncomingMidiFile(file) {
       if (!file) return;
       const statusBox = document.getElementById('uploadStatusMsg');
@@ -3266,6 +3355,7 @@
     }
 
     document.getElementById('openSettingsBtn').addEventListener('click', openSettingsModal);
+    document.getElementById('startupOpenSettingsBtn').addEventListener('click', openSettingsModal);
     document.getElementById('limitOpenSettingsBtn').addEventListener('click', openSettingsModal);
     document.getElementById('closeSettingsBtn').addEventListener('click', () => {
       document.getElementById('settingsModal').classList.add('hidden');
