@@ -1,0 +1,3916 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NavaGames — Cosmic Multiplayer & Family Arcade</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #060814;
+      --bg-panel: rgba(15, 21, 43, 0.78);
+      --border-glow: rgba(99, 102, 241, 0.35);
+      --neon-cyan: #22d3ee;
+      --neon-purple: #a855f7;
+      --neon-pink: #f43f5e;
+      --neon-amber: #fbbf24;
+      --neon-emerald: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-deep);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(236, 72, 153, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(6, 182, 212, 0.14) 0%, transparent 50%);
+    }
+
+    .font-display {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    /* Animated Starfield Background */
+    #bg-stars {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .glass-card {
+      background: var(--bg-panel);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 12px 35px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .game-card {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-5px) scale(1.015);
+      border-color: rgba(34, 211, 238, 0.55);
+      box-shadow: 0 20px 40px -12px rgba(34, 211, 238, 0.25), 0 0 25px rgba(168, 85, 247, 0.2);
+    }
+
+    .neon-btn {
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .neon-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.45);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(34, 211, 238, 0.7);
+    }
+
+    /* Animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 15px rgba(34, 211, 238, 0.4); }
+      50% { box-shadow: 0 0 28px rgba(168, 85, 247, 0.75); }
+    }
+    .animate-pulse-glow {
+      animation: pulseGlow 2.4s infinite;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0; }
+      70% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes dropBounce {
+      0% { transform: translateY(-220%); opacity: 0.7; }
+      65% { transform: translateY(6%); opacity: 1; }
+      82% { transform: translateY(-4%); }
+      100% { transform: translateY(0%); }
+    }
+    .animate-drop {
+      animation: dropBounce 0.38s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    }
+
+    @keyframes shakeHit {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-2deg); }
+      40% { transform: translateX(8px) rotate(2deg); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: shakeHit 0.4s ease-in-out;
+    }
+
+    .card-flip-inner {
+      transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .card-flipped .card-flip-inner {
+      transform: rotateY(180deg);
+    }
+    .card-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .card-back-face {
+      transform: rotateY(180deg);
+    }
+
+    canvas {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500 selection:text-slate-950">
+  <!-- Ambient Starfield Canvas -->
+  <canvas id="bg-stars"></canvas>
+
+  <!-- Toast / Floating Notification Banner -->
+  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-md px-4"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 glass-card border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Brand Logo -->
+      <button onclick="App.goHome()" class="flex items-center gap-2.5 group text-left focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-indigo-500 to-purple-600 p-0.5 shadow-lg shadow-cyan-500/25 group-hover:scale-105 transition-transform">
+          <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
+            <svg class="w-6 h-6 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3" fill="currentColor" />
+              <ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-25 12 12)" />
+              <ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(35 12 12)" stroke="#a855f7" />
+            </svg>
+          </div>
+        </div>
+        <div>
+          <span class="font-display font-extrabold text-lg sm:text-xl tracking-wider bg-gradient-to-r from-cyan-300 via-white to-purple-300 bg-clip-text text-transparent">NAVAGAMES</span>
+          <span class="hidden sm:block text-[10px] uppercase tracking-[0.2em] text-cyan-400/80 font-semibold -mt-1">Cosmic Arcade Hub</span>
+        </div>
+      </button>
+
+      <!-- Center Active Game Breadcrumb (Hidden on Hub) -->
+      <div id="header-game-title" class="hidden md:flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-sm font-semibold text-cyan-200">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+        <span id="header-game-name">Orbital Chess</span>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2">
+        <button id="btn-back-hub" onclick="App.goHome()" class="hidden neon-btn px-3 sm:px-4 py-2 rounded-xl bg-indigo-600/80 hover:bg-indigo-500 border border-indigo-400/40 text-xs sm:text-sm font-bold text-white flex items-center gap-1.5 shadow-lg shadow-indigo-600/20">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span>Hub</span>
+        </button>
+
+        <button id="btn-rules" onclick="App.openRules()" class="hidden neon-btn px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs sm:text-sm font-semibold text-slate-200 flex items-center gap-1.5">
+          <span>Rules</span>
+        </button>
+
+        <button id="btn-sound" onclick="Sound.toggle()" title="Toggle Sound Effects" class="neon-btn p-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-cyan-300">
+          <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+          <svg id="icon-sound-off" class="w-5 h-5 hidden text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APPLICATION CONTAINER -->
+  <main class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== HUB VIEW ==================== -->
+    <section id="hub-view" class="space-y-8">
+      <!-- Hero Showcase Banner -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 relative overflow-hidden border border-cyan-400/25">
+        <div class="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-gradient-to-br from-cyan-500/20 to-purple-600/25 blur-3xl pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+          <div class="space-y-3 max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-bold uppercase tracking-wider">
+              <span>14 Games Ready • 1P AI, 2P, 3P & 4P Couch/Online</span>
+            </div>
+            <h1 class="font-display text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">
+              Play Together Across the <span class="bg-gradient-to-r from-cyan-400 via-indigo-400 to-fuchsia-400 bg-clip-text text-transparent">NavaGames</span> Galaxy
+            </h1>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+              From gravity-warping <strong>Orbital Chess</strong> and 4-player <strong>Bonus Dots & Boxes</strong> to kid-friendly visual tile matching, path-building starships, and co-op boss battles—jump straight into any game with zero installs!
+            </p>
+            <div class="pt-2 flex flex-wrap gap-3">
+              <button onclick="App.launchGame('orbital')" class="neon-btn px-6 py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-cyan-500/30 flex items-center gap-2">
+                <span>Launch Orbital Chess</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+              </button>
+              <button onclick="App.launchGame('coop_monster')" class="neon-btn px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-sm sm:text-base flex items-center gap-2">
+                <span>Co-op Boss Battle</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Featured Orbital Mini-Visual -->
+          <div onclick="App.launchGame('orbital')" class="cursor-pointer self-center lg:self-auto group relative w-44 h-44 sm:w-52 sm:h-52 rounded-full bg-slate-950/90 border-2 border-cyan-400/40 flex items-center justify-center shadow-2xl shadow-cyan-500/20 animate-float">
+            <div class="absolute inset-3 rounded-full border border-dashed border-indigo-400/50 animate-spin" style="animation-duration: 24s;"></div>
+            <div class="absolute inset-8 rounded-full border border-purple-400/60 animate-spin" style="animation-duration: 14s; animation-direction: reverse;"></div>
+            <div class="absolute inset-14 rounded-full border border-cyan-300/70"></div>
+            <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-indigo-600 via-purple-500 to-cyan-300 shadow-[0_0_25px_rgba(34,211,238,0.8)] flex items-center justify-center group-hover:scale-110 transition-transform">
+              <span class="font-display text-[10px] font-black text-slate-950 tracking-tighter">DEPRESS</span>
+            </div>
+            <span class="absolute -bottom-3 px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-extrabold text-[11px] shadow-md">FEATURED</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-2" id="category-filters">
+          <button data-cat="all" class="cat-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/25">All 14 Games</button>
+          <button data-cat="strategy" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10">Chess & Strategy</button>
+          <button data-cat="family" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10">Kid & Family Friendly</button>
+          <button data-cat="4player" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10">3–4 Player Party</button>
+          <button data-cat="arcade" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10">Fast Arcade</button>
+        </div>
+        <div class="text-xs text-slate-400 font-medium">
+          Tip: Play pass-and-play on one tablet/laptop or challenge smart AI!
+        </div>
+      </div>
+
+      <!-- Games Grid -->
+      <div id="games-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== ACTIVE GAME VIEW ==================== -->
+    <section id="game-view" class="hidden space-y-4">
+      <!-- Game Control & Setup Bar -->
+      <div class="glass-card rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="active-game-badge" class="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-xl">🪐</div>
+          <div>
+            <h2 id="active-game-title" class="font-display font-bold text-base sm:text-xl text-white">Orbital Chess</h2>
+            <p id="active-game-subtitle" class="text-xs text-slate-400">Click center core or button to Depress Gravity & rotate orbits!</p>
+          </div>
+        </div>
+
+        <!-- Dynamic Mode / Player Count Selectors -->
+        <div id="game-controls-bar" class="flex flex-wrap items-center gap-2">
+          <!-- Injected per game -->
+        </div>
+      </div>
+
+      <!-- Scoreboard & Turn Indicator Banner -->
+      <div id="scoreboard-bar" class="glass-card rounded-2xl p-3 sm:px-5 flex flex-wrap items-center justify-between gap-3 border border-white/10">
+        <!-- Injected per game -->
+      </div>
+
+      <!-- Main Game Stage -->
+      <div id="game-stage" class="glass-card rounded-3xl p-3 sm:p-6 min-h-[480px] flex flex-col items-center justify-center relative overflow-hidden">
+        <!-- Game content renders here -->
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== RULES / VICTORY MODAL ==================== -->
+  <div id="modal-backdrop" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4">
+    <div id="modal-box" class="glass-card rounded-3xl max-w-lg w-full p-6 border border-cyan-400/30 shadow-2xl animate-pop space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-title" class="font-display text-xl font-extrabold text-cyan-300">How to Play</h3>
+        <button onclick="App.closeModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modal-body" class="text-sm text-slate-200 space-y-3 leading-relaxed max-h-[65vh] overflow-y-auto pr-1"></div>
+      <div id="modal-actions" class="pt-2 flex justify-end gap-2">
+        <button onclick="App.closeModal()" class="neon-btn px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm">Got It!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CORE ENGINE & ALL 14 GAMES ==================== -->
+  <script>
+    /*************************************************************************
+     * 1. WEB AUDIO SYNTHESIZER (Zero external audio files needed)
+     *************************************************************************/
+    const Sound = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+      toggle() {
+        this.muted = !this.muted;
+        document.getElementById('icon-sound-on').classList.toggle('hidden', this.muted);
+        document.getElementById('icon-sound-off').classList.toggle('hidden', !this.muted);
+        if (!this.muted) this.play('click');
+      },
+      play(type, freqOverride = null) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        switch (type) {
+          case 'click':
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freqOverride || 540, now);
+            osc.frequency.exponentialRampToValueAtTime(780, now + 0.06);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+            osc.start(now);
+            osc.stop(now + 0.07);
+            break;
+          case 'move':
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(320, now);
+            osc.frequency.exponentialRampToValueAtTime(480, now + 0.11);
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+            osc.start(now);
+            osc.stop(now + 0.12);
+            break;
+          case 'capture':
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(260, now);
+            osc.frequency.exponentialRampToValueAtTime(85, now + 0.24);
+            gain.gain.setValueAtTime(0.2, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+            osc.start(now);
+            osc.stop(now + 0.25);
+            break;
+          case 'orbit':
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(110, now);
+            osc.frequency.exponentialRampToValueAtTime(440, now + 0.35);
+            osc.frequency.exponentialRampToValueAtTime(165, now + 0.7);
+            gain.gain.setValueAtTime(0.22, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+            osc.start(now);
+            osc.stop(now + 0.72);
+            break;
+          case 'bonus':
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+              const o = this.ctx.createOscillator();
+              const g = this.ctx.createGain();
+              o.type = 'triangle';
+              o.connect(g);
+              g.connect(this.ctx.destination);
+              o.frequency.setValueAtTime(f, now + i * 0.06);
+              g.gain.setValueAtTime(0.15, now + i * 0.06);
+              g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.22);
+              o.start(now + i * 0.06);
+              o.stop(now + i * 0.06 + 0.23);
+            });
+            break;
+          case 'win':
+            [440, 554.37, 659.25, 880].forEach((f, i) => {
+              const o = this.ctx.createOscillator();
+              const g = this.ctx.createGain();
+              o.type = 'sine';
+              o.connect(g);
+              g.connect(this.ctx.destination);
+              o.frequency.setValueAtTime(f, now + i * 0.1);
+              g.gain.setValueAtTime(0.18, now + i * 0.1);
+              g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.4);
+              o.start(now + i * 0.1);
+              o.stop(now + i * 0.1 + 0.42);
+            });
+            break;
+          case 'error':
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(160, now);
+            osc.frequency.setValueAtTime(125, now + 0.09);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+            osc.start(now);
+            osc.stop(now + 0.2);
+            break;
+          case 'tone':
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freqOverride || 440, now);
+            gain.gain.setValueAtTime(0.22, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+            osc.start(now);
+            osc.stop(now + 0.34);
+            break;
+        }
+      }
+    };
+
+    /*************************************************************************
+     * 2. AMBIENT STARFIELD BACKGROUND
+     *************************************************************************/
+    (function initStarfield() {
+      const canvas = document.getElementById('bg-stars');
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        stars = Array.from({ length: 95 }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 1.6 + 0.4,
+          a: Math.random(),
+          da: (Math.random() - 0.5) * 0.015,
+          vy: Math.random() * 0.15 + 0.04
+        }));
+      }
+      window.addEventListener('resize', resize);
+      resize();
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const s of stars) {
+          s.a += s.da;
+          if (s.a < 0.15 || s.a > 0.95) s.da *= -1;
+          s.y -= s.vy;
+          if (s.y < 0) s.y = canvas.height;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(186, 230, 253, ${s.a})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(loop);
+      }
+      loop();
+    })();
+
+    /*************************************************************************
+     * 3. GAME CATALOG & CENTRAL HUB CONTROLLER
+     *************************************************************************/
+    const GAMES_CATALOG = [
+      {
+        id: 'orbital',
+        title: 'Orbital Chess',
+        badge: '🪐',
+        featured: true,
+        players: '1P AI • 2P',
+        cats: ['strategy'],
+        desc: 'Concentric rotating cosmic chess! Click the center gravity well to depress & shift orbital rings mid-battle.',
+        rules: `
+          <p><strong>Objective:</strong> Capture the opponent's <strong>Cosmic King</strong> on a 4-ring × 12-sector circular orbital board.</p>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li><strong>Orbital Movement:</strong> Rooks slide along rings and radial spokes; Bishops diagonal-spiral across rings; Knights leap in L-arcs; Queens combine Rook & Bishop; Kings step 1 sector in any direction; Pawns advance forward along their ring (or inward/outward) and capture diagonally.</li>
+            <li><strong>Gravity Depress (Signature Mechanic!):</strong> Click the glowing <strong>Gravity Core</strong> in the center (or the <em>Depress Orbit</em> button) on your turn instead of moving to trigger a gravitational pulse—rotating Ring 2 clockwise and Ring 3 counter-clockwise!</li>
+          </ul>`
+      },
+      {
+        id: 'dots_boxes',
+        title: 'Dots & Boxes: Bonus',
+        badge: '⚡',
+        players: '1P • 2P • 3P • 4P',
+        cats: ['family', '4player'],
+        desc: 'Tap lines to close boxes! Land on 2x Point Stars & Extra Turn Lightning squares for wild couch comebacks.',
+        rules: `
+          <p><strong>Objective:</strong> Claim the most points by completing 1×1 boxes on the neon grid.</p>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li>Tap any unlit line between two dots to claim it.</li>
+            <li>Completing the 4th side of a box captures it and grants a <strong>Bonus Turn</strong>!</li>
+            <li><strong>Special Bonus Squares:</strong> Gold <strong>★ 2x</strong> boxes award double points; Cyan <strong>⚡ +1 Turn</strong> boxes grant an extra surge!</li>
+          </ul>`
+      },
+      {
+        id: 'qwirkle',
+        title: 'ChromaGrid (Qwirkle)',
+        badge: '🔷',
+        players: '1P • 2P • 3P • 4P',
+        cats: ['family', '4player', 'strategy'],
+        desc: 'Zero reading! Match glowing shapes or vibrant colors on an expanding grid to score huge combo lines.',
+        rules: `
+          <p><strong>Objective:</strong> Score the most points by building lines of tiles that share either the <strong>same Color</strong> or the <strong>same Shape</strong>.</p>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li>Select a tile from your rack, then tap any highlighted valid slot on the grid.</li>
+            <li>A line can never contain two identical tiles (same color AND same shape).</li>
+            <li>You score 1 point per tile in every line you extend or create. Complete a line of all 6 colors/shapes for a <strong>+6 CHROMA BONUS!</strong></li>
+          </ul>`
+      },
+      {
+        id: 'tsuro',
+        title: 'StarPath (Tsuro)',
+        badge: '🛸',
+        players: '1P • 2P • 3P • 4P',
+        cats: ['family', '4player', 'strategy'],
+        desc: 'Place swirling cosmic path tiles ahead of your starship to stay on the board without colliding or flying off!',
+        rules: `
+          <p><strong>Objective:</strong> Be the last starship remaining inside the 6×6 star-sector!</p>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li>Select one of your 3 path tiles and click <strong>Rotate</strong> to orient its swirling curves.</li>
+            <li>Place the tile onto the glowing slot directly in front of your ship.</li>
+            <li>Your ship (and any neighboring ships touching that tile) automatically glides along the connected curves. Avoid the outer void and ship-to-ship collisions!</li>
+          </ul>`
+      },
+      {
+        id: 'coop_monster',
+        title: 'Mythic Match Co-op',
+        badge: '🐉',
+        players: '1–4P Co-op Team',
+        cats: ['family', '4player'],
+        desc: 'Team up together! Flip cards to match swords, spells & shields to defeat the Cosmic Boss before it strikes.',
+        rules: `
+          <p><strong>Co-op Team Mode:</strong> All players work together on the same team—zero sibling rivalry!</p>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li>Take turns flipping two cards on the shared board.</li>
+            <li><strong>Swords & Fireballs</strong> blast the Boss Monster's HP; <strong>Hearts & Shields</strong> restore team health or block the boss's next attack!</li>
+            <li>Defeat the Boss before your team's Hearts reach zero!</li>
+          </ul>`
+      },
+      {
+        id: 'chess',
+        title: 'Classic Chess',
+        badge: '♛',
+        players: '1P AI • 2P',
+        cats: ['strategy'],
+        desc: 'Full tournament-rules Chess with smart Minimax AI, castling, en passant, promotion & move history.',
+        rules: `
+          <p><strong>Objective:</strong> Checkmate the opponent's King.</p>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li>Includes full legal move validation, King check warnings, castling, en passant, and interactive Pawn Promotion.</li>
+            <li>Play 2-Player Pass & Play or test your skills against Easy, Medium, or Hard AI.</li>
+          </ul>`
+      },
+      {
+        id: 'checkers',
+        title: 'Neon Checkers',
+        badge: '🔴',
+        players: '1P AI • 2P',
+        cats: ['strategy', 'family'],
+        desc: 'Fast diagonal jumps, multi-jump combos, glowing King crowns, and responsive AI opponent.',
+        rules: `
+          <p><strong>Objective:</strong> Capture all opponent checkers or block all their legal moves.</p>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li>Move diagonally forward on dark squares. Jump over adjacent opponent pieces to capture them (chain jumps automatically continue!).</li>
+            <li>Reach the far row to crown a <strong>King</strong> that moves both forward and backward.</li>
+          </ul>`
+      },
+      {
+        id: 'connect4',
+        title: 'Connect 4: Super Arena',
+        badge: '🟡',
+        players: '1P • 2P • 4P',
+        cats: ['family', '4player'],
+        desc: 'Physics-animated disc drops! Includes classic 7×6 2P/AI mode plus a huge 10×8 4-Player Battle mode.',
+        rules: `
+          <p><strong>Objective:</strong> Be the first player to connect <strong>4 discs of your color</strong> horizontally, vertically, or diagonally.</p>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li>Tap any column to drop your neon disc to the lowest open slot.</li>
+            <li>Switch to <strong>4-Player Mode</strong> for a chaotic 10×8 cosmic grid with Cyan, Pink, Amber, and Emerald discs!</li>
+          </ul>`
+      },
+      {
+        id: 'tictactoe',
+        title: 'Tic-Tac-Toe X4',
+        badge: '❌',
+        players: '1P • 2P • 4P',
+        cats: ['family', '4player'],
+        desc: 'Classic 3×3 1P/2P duels plus a wild 5×5 4-Player Grid (4-in-a-row) with X, O, Triangle & Diamond!',
+        rules: `
+          <p><strong>Modes:</strong></p>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li><strong>Classic (1P AI / 2P):</strong> 3×3 grid, first to 3 in a row wins.</li>
+            <li><strong>4-Player Mega Grid:</strong> 5×5 board with X, O, △, and ◇—first to align 4 symbols in a row wins!</li>
+          </ul>`
+      },
+      {
+        id: 'air_hockey',
+        title: 'Cosmic Air Hockey',
+        badge: '🏒',
+        players: '1P AI • 2P • 4P',
+        cats: ['arcade', '4player'],
+        desc: 'High-speed glowing puck physics! Play 1P vs AI, 2P split-screen touch/mouse, or 4-Wall Arena.',
+        rules: `
+          <p><strong>Objective:</strong> Smash the plasma puck into your opponent's goal! First to 7 points wins.</p>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li>Drag your mallet with mouse or touch inside your half of the rink.</li>
+            <li>In <strong>4-Player Arena</strong>, all 4 walls have active paddles—last player with shields left wins!</li>
+          </ul>`
+      },
+      {
+        id: 'reversi',
+        title: 'Nebula Reversi',
+        badge: '🌓',
+        players: '1P AI • 2P',
+        cats: ['strategy'],
+        desc: 'Outflank and flip entire lines of cosmic discs in this classic territory control duel.',
+        rules: `
+          <p><strong>Objective:</strong> Have the majority of discs showing your color when the 8×8 board fills up.</p>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li>Place a disc on a glowing dot so that one or more opponent discs sit in a straight line between your new disc and another of your discs.</li>
+            <li>All bracketed opponent discs flip to your color!</li>
+          </ul>`
+      },
+      {
+        id: 'mancala',
+        title: 'Starlight Mancala',
+        badge: '💎',
+        players: '1P AI • 2P',
+        cats: ['strategy', 'family'],
+        desc: 'Scoop and sow glowing cosmic gems around the board to earn free turns and capture enemy pits.',
+        rules: `
+          <p><strong>Objective:</strong> Collect the most gems in your large Store on the right.</p>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li>Tap one of your 6 pits to sow its gems counter-clockwise one by one.</li>
+            <li>If your last gem lands in your own Store, take an <strong>Extra Turn</strong>!</li>
+            <li>If your last gem lands in an empty pit on your side, capture all gems in the opposite pit!</li>
+          </ul>`
+      },
+      {
+        id: 'simon',
+        title: 'Cosmic Simon Pulse',
+        badge: '🎵',
+        players: '1P • 2–4P Pass',
+        cats: ['arcade', 'family', '4player'],
+        desc: 'Watch and listen to the escalating synth light patterns—solo high-score or 4-player elimination!',
+        rules: `
+          <p><strong>Objective:</strong> Repeat the growing sequence of neon light pads and musical tones.</p>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li>In <strong>Party Mode (2–4P)</strong>, players pass the device each round—miss a note and you're eliminated until one champion remains!</li>
+          </ul>`
+      },
+      {
+        id: 'nim',
+        title: 'Starlight Stones (Nim)',
+        badge: '✨',
+        players: '1P AI • 2P',
+        cats: ['strategy', 'family'],
+        desc: 'Remove 1 to 3 glowing energy crystals from any single row—force your rival to take the very last one!',
+        rules: `
+          <p><strong>Objective:</strong> Avoid taking the very last energy stone on the board (Misère Nim rules)!</p>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li>On your turn, select 1, 2, or 3 adjacent glowing stones from any single row and click <strong>Collect</strong>.</li>
+            <li>Whoever is forced to take the final stone loses!</li>
+          </ul>`
+      }
+    ];
+
+    const App = {
+      currentGame: null,
+      cleanupFn: null,
+      activeCategory: 'all',
+
+      init() {
+        this.renderHub();
+        this.setupCategoryFilters();
+      },
+
+      setupCategoryFilters() {
+        document.querySelectorAll('.cat-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            Sound.play('click');
+            document.querySelectorAll('.cat-btn').forEach(b => {
+              b.className = 'cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10';
+            });
+            btn.className = 'cat-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/25';
+            this.activeCategory = btn.dataset.cat;
+            this.renderHub();
+          });
+        });
+      },
+
+      renderHub() {
+        const grid = document.getElementById('games-grid');
+        const filtered = GAMES_CATALOG.filter(g => this.activeCategory === 'all' || g.cats.includes(this.activeCategory));
+        grid.innerHTML = filtered.map(g => `
+          <div onclick="App.launchGame('${g.id}')" class="game-card glass-card rounded-2xl p-5 cursor-pointer flex flex-col justify-between relative group ${g.featured ? 'ring-2 ring-cyan-400/50 bg-gradient-to-b from-indigo-950/60 to-slate-900/80' : ''}">
+            ${g.featured ? '<span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-cyan-400 to-indigo-400 text-slate-950 text-[10px] font-black uppercase tracking-wider">Flagship</span>' : ''}
+            <div>
+              <div class="w-12 h-12 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-2xl mb-3 group-hover:scale-110 transition-transform shadow-inner">
+                ${g.badge}
+              </div>
+              <h3 class="font-display font-bold text-lg text-white group-hover:text-cyan-300 transition-colors">${g.title}</h3>
+              <div class="inline-block mt-1 mb-2.5 px-2.5 py-0.5 rounded-md bg-indigo-500/20 border border-indigo-400/30 text-[11px] font-semibold text-indigo-200">
+                ${g.players}
+              </div>
+              <p class="text-xs text-slate-300/90 leading-relaxed">${g.desc}</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-bold text-cyan-300">
+              <span>Play Now</span>
+              <span class="group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+          </div>
+        `).join('');
+      },
+
+      launchGame(id) {
+        Sound.play('click');
+        if (this.cleanupFn) {
+          try { this.cleanupFn(); } catch (e) {}
+          this.cleanupFn = null;
+        }
+        const meta = GAMES_CATALOG.find(g => g.id === id);
+        if (!meta) return;
+        this.currentGame = meta;
+
+        document.getElementById('hub-view').classList.add('hidden');
+        document.getElementById('game-view').classList.remove('hidden');
+        document.getElementById('btn-back-hub').classList.remove('hidden');
+        document.getElementById('btn-rules').classList.remove('hidden');
+        document.getElementById('header-game-title').classList.remove('hidden');
+        document.getElementById('header-game-name').textContent = meta.title;
+
+        document.getElementById('active-game-badge').textContent = meta.badge;
+        document.getElementById('active-game-title').textContent = meta.title;
+        document.getElementById('active-game-subtitle').textContent = meta.desc;
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        const stage = document.getElementById('game-stage');
+        const controls = document.getElementById('game-controls-bar');
+        const scoreboard = document.getElementById('scoreboard-bar');
+        stage.innerHTML = '';
+        controls.innerHTML = '';
+        scoreboard.innerHTML = '';
+
+        const engines = {
+          orbital: OrbitalChessGame,
+          dots_boxes: DotsAndBoxesGame,
+          qwirkle: QwirkleGame,
+          tsuro: TsuroGame,
+          coop_monster: CoopMonsterGame,
+          chess: StandardChessGame,
+          checkers: CheckersGame,
+          connect4: Connect4Game,
+          tictactoe: TicTacToeGame,
+          air_hockey: AirHockeyGame,
+          reversi: ReversiGame,
+          mancala: MancalaGame,
+          simon: SimonGame,
+          nim: NimGame
+        };
+
+        if (engines[id]) {
+          this.cleanupFn = engines[id].mount({ stage, controls, scoreboard });
+        }
+      },
+
+      goHome() {
+        Sound.play('click');
+        if (this.cleanupFn) {
+          try { this.cleanupFn(); } catch (e) {}
+          this.cleanupFn = null;
+        }
+        this.currentGame = null;
+        document.getElementById('game-view').classList.add('hidden');
+        document.getElementById('hub-view').classList.remove('hidden');
+        document.getElementById('btn-back-hub').classList.add('hidden');
+        document.getElementById('btn-rules').classList.add('hidden');
+        document.getElementById('header-game-title').classList.add('hidden');
+      },
+
+      openRules() {
+        if (!this.currentGame) return;
+        Sound.play('click');
+        this.showModal(`${this.currentGame.badge} ${this.currentGame.title} — Rules`, this.currentGame.rules);
+      },
+
+      showModal(title, htmlBody, buttonsHtml = null) {
+        document.getElementById('modal-title').innerHTML = title;
+        document.getElementById('modal-body').innerHTML = htmlBody;
+        document.getElementById('modal-actions').innerHTML = buttonsHtml ||
+          `<button onclick="App.closeModal()" class="neon-btn px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm">Awesome!</button>`;
+        const backdrop = document.getElementById('modal-backdrop');
+        backdrop.classList.remove('hidden');
+        backdrop.classList.add('flex');
+      },
+
+      closeModal() {
+        const backdrop = document.getElementById('modal-backdrop');
+        backdrop.classList.add('hidden');
+        backdrop.classList.remove('flex');
+      },
+
+      toast(msg, color = 'cyan') {
+        const colors = {
+          cyan: 'border-cyan-400/50 bg-slate-900/95 text-cyan-200',
+          amber: 'border-amber-400/60 bg-slate-900/95 text-amber-200',
+          emerald: 'border-emerald-400/60 bg-slate-900/95 text-emerald-200',
+          rose: 'border-rose-400/60 bg-slate-900/95 text-rose-200'
+        };
+        const el = document.createElement('div');
+        el.className = `px-4 py-2.5 rounded-2xl border shadow-xl text-xs sm:text-sm font-bold animate-pop ${colors[color] || colors.cyan}`;
+        el.textContent = msg;
+        const container = document.getElementById('toast-container');
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.3s';
+          setTimeout(() => el.remove(), 300);
+        }, 2400);
+      }
+    };
+
+    /*************************************************************************
+     * GAME 1: ORBITAL CHESS (FLAGSHIP 3D-FEEL POLAR CANVAS + GRAVITY DEPRESS)
+     *************************************************************************/
+    const OrbitalChessGame = {
+      mount({ stage, controls, scoreboard }) {
+        // 4 concentric rings (0 = innermost, 3 = outermost), 12 sectors each
+        const RINGS = 4;
+        const SECTORS = 12;
+        let vsAI = true;
+        let turn = 'w'; // 'w' (Cyan Starfleet) vs 'b' (Crimson Eclipse)
+        let board = [];
+        let selected = null;
+        let legalMoves = [];
+        let gameOver = false;
+        let ringAngles = [0, 0, 0, 0];
+        let targetRingAngles = [0, 0, 0, 0];
+        let gravityPulse = 0;
+        let particles = [];
+        let hoverCell = null;
+        let animId = null;
+
+        const GLYPHS = {
+          w: { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙' },
+          b: { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', P: '♟' }
+        };
+
+        function initBoard() {
+          board = Array.from({ length: RINGS }, () => Array(SECTORS).fill(null));
+          // White setup around sectors 10, 11, 0, 1, 2
+          const wBack = [
+            [3, 11, 'R'], [3, 0, 'K'], [3, 1, 'Q'], [3, 2, 'R'],
+            [2, 11, 'N'], [2, 0, 'B'], [2, 1, 'B'], [2, 2, 'N'],
+            [1, 11, 'P'], [1, 0, 'P'], [1, 1, 'P'], [1, 2, 'P']
+          ];
+          // Black setup opposite around sectors 5, 6, 7, 8
+          const bBack = [
+            [3, 5, 'R'], [3, 6, 'K'], [3, 7, 'Q'], [3, 8, 'R'],
+            [2, 5, 'N'], [2, 6, 'B'], [2, 7, 'B'], [2, 8, 'N'],
+            [1, 5, 'P'], [1, 6, 'P'], [1, 7, 'P'], [1, 8, 'P']
+          ];
+          wBack.forEach(([r, s, t]) => board[r][s] = { side: 'w', type: t });
+          bBack.forEach(([r, s, t]) => board[r][s] = { side: 'b', type: t });
+          turn = 'w';
+          selected = null;
+          legalMoves = [];
+          gameOver = false;
+          ringAngles = [0, 0, 0, 0];
+          targetRingAngles = [0, 0, 0, 0];
+          gravityPulse = 0;
+          updateUI();
+        }
+
+        function spawnBurst(x, y, color, count = 22) {
+          for (let i = 0; i < count; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = Math.random() * 4 + 1.2;
+            particles.push({
+              x, y,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              life: 1,
+              color
+            });
+          }
+        }
+
+        function wrapSector(s) {
+          return ((s % SECTORS) + SECTORS) % SECTORS;
+        }
+
+        function getMoves(r, s) {
+          const piece = board[r][s];
+          if (!piece) return [];
+          const moves = [];
+          const side = piece.side;
+          const addIfValid = (nr, ns) => {
+            if (nr < 0 || nr >= RINGS) return false;
+            ns = wrapSector(ns);
+            const target = board[nr][ns];
+            if (!target) {
+              moves.push({ r: nr, s: ns });
+              return true;
+            }
+            if (target.side !== side) {
+              moves.push({ r: nr, s: ns, capture: true });
+            }
+            return false;
+          };
+
+          if (piece.type === 'K') {
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let ds = -1; ds <= 1; ds++) {
+                if (dr === 0 && ds === 0) continue;
+                addIfValid(r + dr, s + ds);
+              }
+            }
+          } else if (piece.type === 'N') {
+            const jumps = [
+              [-2, -1], [-2, 1], [2, -1], [2, 1],
+              [-1, -2], [-1, 2], [1, -2], [1, 2]
+            ];
+            jumps.forEach(([dr, ds]) => addIfValid(r + dr, s + ds));
+          } else if (piece.type === 'P') {
+            // Pawns move radially inward/outward or orbitally forward
+            const dir = side === 'w' ? 1 : -1;
+            const fwdS = wrapSector(s + dir);
+            if (!board[r][fwdS]) moves.push({ r, s: fwdS });
+            if (r > 0 && !board[r - 1][s]) moves.push({ r: r - 1, s });
+            if (r < RINGS - 1 && !board[r + 1][s]) moves.push({ r: r + 1, s });
+            // Diagonal orbital captures
+            [-1, 1].forEach(dr => {
+              const nr = r + dr;
+              if (nr >= 0 && nr < RINGS && board[nr][fwdS] && board[nr][fwdS].side !== side) {
+                moves.push({ r: nr, s: fwdS, capture: true });
+              }
+            });
+          } else {
+            // Sliding pieces: R, B, Q
+            const dirs = [];
+            if (piece.type === 'R' || piece.type === 'Q') {
+              dirs.push([1, 0], [-1, 0], [0, 1], [0, -1]);
+            }
+            if (piece.type === 'B' || piece.type === 'Q') {
+              dirs.push([1, 1], [1, -1], [-1, 1], [-1, -1]);
+            }
+            for (const [dr, ds] of dirs) {
+              let cr = r + dr;
+              let cs = s + ds;
+              let steps = 0;
+              while (cr >= 0 && cr < RINGS && steps < 6) {
+                if (!addIfValid(cr, cs)) break;
+                cr += dr;
+                cs += ds;
+                steps++;
+              }
+            }
+          }
+          return moves;
+        }
+
+        function depressGravity() {
+          if (gameOver) return;
+          Sound.play('orbit');
+          gravityPulse = 1.0;
+
+          // Rotate Ring 1 clockwise (+1 sector), Ring 2 counter-clockwise (-1 sector)
+          const r1 = [...board[1]];
+          board[1] = r1.map((_, idx) => r1[wrapSector(idx - 1)]);
+          targetRingAngles[1] += (Math.PI * 2) / SECTORS;
+
+          const r2 = [...board[2]];
+          board[2] = r2.map((_, idx) => r2[wrapSector(idx + 1)]);
+          targetRingAngles[2] -= (Math.PI * 2) / SECTORS;
+
+          selected = null;
+          legalMoves = [];
+          App.toast('GRAVITY WELL DEPRESSED! Orbits shifted!', 'amber');
+          endTurn();
+        }
+
+        function makeMove(from, to) {
+          const moving = board[from.r][from.s];
+          const target = board[to.r][to.s];
+          board[to.r][to.s] = moving;
+          board[from.r][from.s] = null;
+
+          // Promote pawn if it reaches innermost core (ring 0)
+          if (moving.type === 'P' && to.r === 0) {
+            moving.type = 'Q';
+            App.toast('Pawn reached Inner Core & promoted to Cosmic Queen!', 'emerald');
+            Sound.play('bonus');
+          } else if (target) {
+            Sound.play('capture');
+          } else {
+            Sound.play('move');
+          }
+
+          selected = null;
+          legalMoves = [];
+
+          if (target && target.type === 'K') {
+            gameOver = true;
+            Sound.play('win');
+            const winnerName = moving.side === 'w' ? 'Cyan Starfleet' : 'Crimson Eclipse';
+            App.showModal('🏆 Orbital Victory!', `<p class="text-base"><strong>${winnerName}</strong> captured the enemy Cosmic King and claimed the star system!</p>`);
+            updateUI();
+            return;
+          }
+
+          endTurn();
+        }
+
+        function endTurn() {
+          turn = turn === 'w' ? 'b' : 'w';
+          updateUI();
+          if (!gameOver && vsAI && turn === 'b') {
+            setTimeout(aiMove, 520);
+          }
+        }
+
+        function aiMove() {
+          if (gameOver || turn !== 'b') return;
+          const allMoves = [];
+          for (let r = 0; r < RINGS; r++) {
+            for (let s = 0; s < SECTORS; s++) {
+              if (board[r][s] && board[r][s].side === 'b') {
+                const ms = getMoves(r, s);
+                ms.forEach(m => {
+                  let score = Math.random() * 2;
+                  if (board[m.r][m.s]) {
+                    const vals = { K: 100, Q: 9, R: 5, B: 3, N: 3, P: 1 };
+                    score += (vals[board[m.r][m.s].type] || 1) * 10;
+                  }
+                  if (m.r === 0) score += 2;
+                  allMoves.push({ from: { r, s }, to: m, score });
+                });
+              }
+            }
+          }
+          // 15% chance AI triggers gravity depress if no high-value capture
+          allMoves.sort((a, b) => b.score - a.score);
+          if ((!allMoves.length || (allMoves[0].score < 12 && Math.random() < 0.16))) {
+            depressGravity();
+            return;
+          }
+          const best = allMoves[0];
+          makeMove(best.from, best.to);
+        }
+
+        // UI Setup
+        controls.innerHTML = `
+          <button id="orb-mode-btn" class="neon-btn px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-cyan-200">Mode: 1P vs AI</button>
+          <button id="orb-depress-btn" class="neon-btn px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs shadow-lg shadow-amber-500/30 animate-pulse-glow">⚡ DEPRESS ORBIT</button>
+          <button id="orb-reset-btn" class="neon-btn px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-slate-200">Reset</button>
+        `;
+
+        function updateUI() {
+          scoreboard.innerHTML = `
+            <div class="flex items-center gap-2.5 ${turn === 'w' ? 'ring-2 ring-cyan-400 bg-cyan-500/15' : 'opacity-60'} px-3 py-1.5 rounded-xl transition-all">
+              <span class="w-3 h-3 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee]"></span>
+              <span class="text-xs sm:text-sm font-bold text-cyan-200">Cyan Starfleet</span>
+            </div>
+            <div class="text-xs font-display font-bold text-amber-300 tracking-wider">
+              ${gameOver ? 'MATCH COMPLETE' : (turn === 'w' ? 'CYAN TURN — Move or Click Center Core' : (vsAI ? 'AI THINKING...' : 'CRIMSON TURN'))}
+            </div>
+            <div class="flex items-center gap-2.5 ${turn === 'b' ? 'ring-2 ring-rose-500 bg-rose-500/15' : 'opacity-60'} px-3 py-1.5 rounded-xl transition-all">
+              <span class="w-3 h-3 rounded-full bg-rose-500 shadow-[0_0_10px_#f43f5e]"></span>
+              <span class="text-xs sm:text-sm font-bold text-rose-200">${vsAI ? 'Eclipse AI' : 'Crimson Eclipse'}</span>
+            </div>
+          `;
+        }
+
+        const wrap = document.createElement('div');
+        wrap.className = 'w-full max-w-[540px] aspect-square relative flex items-center justify-center';
+        const canvas = document.createElement('canvas');
+        canvas.className = 'w-full h-full rounded-full cursor-pointer';
+        wrap.appendChild(canvas);
+        stage.appendChild(wrap);
+
+        const ctx = canvas.getContext('2d');
+        let size = 500;
+
+        function resizeCanvas() {
+          const rect = wrap.getBoundingClientRect();
+          const dpr = window.devicePixelRatio || 1;
+          size = Math.max(280, rect.width);
+          canvas.width = size * dpr;
+          canvas.height = size * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function getCellFromCoords(clientX, clientY) {
+          const rect = canvas.getBoundingClientRect();
+          const cx = rect.width / 2;
+          const cy = rect.height / 2;
+          const dx = clientX - rect.left - cx;
+          const dy = clientY - rect.top - cy;
+          const dist = Math.hypot(dx, dy);
+          const maxR = rect.width * 0.47;
+          const coreR = maxR * 0.22;
+
+          if (dist <= coreR) return { core: true };
+          if (dist > maxR) return null;
+
+          const ringWidth = (maxR - coreR) / RINGS;
+          const r = Math.min(RINGS - 1, Math.floor((dist - coreR) / ringWidth));
+          let angle = Math.atan2(dy, dx);
+          if (angle < 0) angle += Math.PI * 2;
+          const sectorAngle = (Math.PI * 2) / SECTORS;
+          const s = Math.floor(angle / sectorAngle) % SECTORS;
+          return { r, s };
+        }
+
+        canvas.addEventListener('pointermove', e => {
+          hoverCell = getCellFromCoords(e.clientX, e.clientY);
+        });
+
+        canvas.addEventListener('pointerdown', e => {
+          if (gameOver || (vsAI && turn === 'b')) return;
+          const hit = getCellFromCoords(e.clientX, e.clientY);
+          if (!hit) return;
+
+          const rect = canvas.getBoundingClientRect();
+          if (hit.core) {
+            spawnBurst(rect.width / 2, rect.height / 2, '#fbbf24', 32);
+            depressGravity();
+            return;
+          }
+
+          const { r, s } = hit;
+          const moveTarget = legalMoves.find(m => m.r === r && m.s === s);
+          if (selected && moveTarget) {
+            spawnBurst(e.clientX - rect.left, e.clientY - rect.top, turn === 'w' ? '#22d3ee' : '#f43f5e', 18);
+            makeMove(selected, moveTarget);
+            return;
+          }
+
+          const p = board[r][s];
+          if (p && p.side === turn) {
+            Sound.play('click', 620);
+            selected = { r, s };
+            legalMoves = getMoves(r, s);
+          } else {
+            selected = null;
+            legalMoves = [];
+          }
+        });
+
+        document.getElementById('orb-depress-btn').onclick = () => {
+          if (!gameOver && !(vsAI && turn === 'b')) {
+            spawnBurst(size / 2, size / 2, '#fbbf24', 32);
+            depressGravity();
+          }
+        };
+        document.getElementById('orb-reset-btn').onclick = () => {
+          Sound.play('click');
+          initBoard();
+        };
+        document.getElementById('orb-mode-btn').onclick = (e) => {
+          Sound.play('click');
+          vsAI = !vsAI;
+          e.target.textContent = vsAI ? 'Mode: 1P vs AI' : 'Mode: 2P Pass & Play';
+          initBoard();
+        };
+
+        function draw() {
+          const cx = size / 2;
+          const cy = size / 2;
+          const maxR = size * 0.47;
+          const coreR = maxR * 0.22;
+          const ringWidth = (maxR - coreR) / RINGS;
+          const sectorAngle = (Math.PI * 2) / SECTORS;
+
+          ctx.clearRect(0, 0, size, size);
+
+          // Smooth gravity well depression scale
+          if (gravityPulse > 0) {
+            gravityPulse = Math.max(0, gravityPulse - 0.025);
+          }
+          const warpScale = 1 - Math.sin(gravityPulse * Math.PI) * 0.07;
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(warpScale, warpScale);
+
+          // Outer Cosmic Halo
+          const bgGrad = ctx.createRadialGradient(0, 0, coreR * 0.5, 0, 0, maxR * 1.05);
+          bgGrad.addColorStop(0, 'rgba(79, 70, 229, 0.35)');
+          bgGrad.addColorStop(0.55, 'rgba(15, 23, 42, 0.92)');
+          bgGrad.addColorStop(1, 'rgba(6, 182, 212, 0.18)');
+          ctx.beginPath();
+          ctx.arc(0, 0, maxR, 0, Math.PI * 2);
+          ctx.fillStyle = bgGrad;
+          ctx.fill();
+
+          // Draw concentric rings & sectors
+          for (let r = RINGS - 1; r >= 0; r--) {
+            const inner = coreR + r * ringWidth;
+            const outer = inner + ringWidth;
+
+            for (let s = 0; s < SECTORS; s++) {
+              const a0 = s * sectorAngle;
+              const a1 = a0 + sectorAngle;
+              const isDark = (r + s) % 2 === 0;
+
+              ctx.beginPath();
+              ctx.arc(0, 0, outer, a0, a1);
+              ctx.arc(0, 0, inner, a1, a0, true);
+              ctx.closePath();
+
+              let fill = isDark ? 'rgba(30, 41, 59, 0.72)' : 'rgba(15, 23, 42, 0.55)';
+              if (r === 1 || r === 2) {
+                // Highlight gravity-shifting rings subtly
+                fill = isDark ? 'rgba(49, 46, 129, 0.52)' : 'rgba(30, 27, 75, 0.45)';
+              }
+              if (hoverCell && !hoverCell.core && hoverCell.r === r && hoverCell.s === s) {
+                fill = 'rgba(34, 211, 238, 0.22)';
+              }
+              if (selected && selected.r === r && selected.s === s) {
+                fill = 'rgba(251, 191, 36, 0.35)';
+              }
+
+              ctx.fillStyle = fill;
+              ctx.fill();
+              ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+              ctx.lineWidth = 1;
+              ctx.stroke();
+
+              // Valid move marker
+              const move = legalMoves.find(m => m.r === r && m.s === s);
+              if (move) {
+                const midR = (inner + outer) / 2;
+                const midA = (a0 + a1) / 2;
+                ctx.beginPath();
+                ctx.arc(Math.cos(midA) * midR, Math.sin(midA) * midR, move.capture ? ringWidth * 0.34 : ringWidth * 0.18, 0, Math.PI * 2);
+                ctx.fillStyle = move.capture ? 'rgba(244, 63, 94, 0.55)' : 'rgba(52, 211, 153, 0.75)';
+                ctx.fill();
+              }
+
+              // Draw Piece
+              const piece = board[r][s];
+              if (piece) {
+                const midR = (inner + outer) / 2;
+                const midA = (a0 + a1) / 2;
+                const px = Math.cos(midA) * midR;
+                const py = Math.sin(midA) * midR;
+
+                ctx.save();
+                ctx.translate(px, py);
+                ctx.beginPath();
+                ctx.arc(0, 0, ringWidth * 0.36, 0, Math.PI * 2);
+                ctx.fillStyle = piece.side === 'w' ? 'rgba(8, 51, 68, 0.92)' : 'rgba(76, 5, 25, 0.92)';
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = piece.side === 'w' ? '#22d3ee' : '#fb7185';
+                ctx.stroke();
+
+                ctx.font = `bold ${Math.round(ringWidth * 0.52)}px serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = piece.side === 'w' ? '#a5f3fc' : '#fecdd3';
+                ctx.fillText(GLYPHS[piece.side][piece.type], 0, 1);
+                ctx.restore();
+              }
+            }
+          }
+
+          // Center Interactive Gravity Core (Black Hole / Singularity)
+          const coreGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, coreR);
+          coreGrad.addColorStop(0, '#020617');
+          coreGrad.addColorStop(0.65, hoverCell && hoverCell.core ? '#4f46e5' : '#1e1b4b');
+          coreGrad.addColorStop(1, '#fbbf24');
+          ctx.beginPath();
+          ctx.arc(0, 0, coreR, 0, Math.PI * 2);
+          ctx.fillStyle = coreGrad;
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#fbbf24';
+          ctx.stroke();
+
+          ctx.fillStyle = '#fef08a';
+          ctx.font = `800 ${Math.max(9, Math.round(coreR * 0.24))}px Orbitron, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('GRAVITY', 0, -6);
+          ctx.fillText('CORE', 0, 7);
+
+          ctx.restore();
+
+          // Particles
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.life -= 0.03;
+            if (p.life <= 0) {
+              particles.splice(i, 1);
+              continue;
+            }
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 3 * p.life, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = p.life;
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+
+          animId = requestAnimationFrame(draw);
+        }
+
+        initBoard();
+        draw();
+
+        return () => {
+          cancelAnimationFrame(animId);
+          window.removeEventListener('resize', resizeCanvas);
+        };
+      }
+    };
+
+    /*************************************************************************
+     * GAME 2: DOTS & BOXES WITH BONUS SQUARES (2x POINTS & EXTRA TURN)
+     *************************************************************************/
+    const DotsAndBoxesGame = {
+      mount({ stage, controls, scoreboard }) {
+        const SIZE = 4; // 4x4 boxes (5x5 dots)
+        const PLAYER_META = [
+          { name: 'Cyan', color: '#22d3ee', bg: 'bg-cyan-500/25', border: 'border-cyan-400', text: 'text-cyan-300' },
+          { name: 'Pink', color: '#f43f5e', bg: 'bg-rose-500/25', border: 'border-rose-400', text: 'text-rose-300' },
+          { name: 'Amber', color: '#fbbf24', bg: 'bg-amber-500/25', border: 'border-amber-400', text: 'text-amber-300' },
+          { name: 'Emerald', color: '#10b981', bg: 'bg-emerald-500/25', border: 'border-emerald-400', text: 'text-emerald-300' }
+        ];
+
+        let numPlayers = 3;
+        let vsAI = false;
+        let turn = 0;
+        let scores = [];
+        let hLines = []; // [SIZE+1][SIZE]
+        let vLines = []; // [SIZE][SIZE+1]
+        let boxes = [];  // [SIZE][SIZE] -> { owner: null|idx, bonus: null|'2x'|'turn' }
+
+        function init() {
+          scores = Array(numPlayers).fill(0);
+          turn = 0;
+          hLines = Array.from({ length: SIZE + 1 }, () => Array(SIZE).fill(null));
+          vLines = Array.from({ length: SIZE }, () => Array(SIZE + 1).fill(null));
+          boxes = Array.from({ length: SIZE }, () =>
+            Array.from({ length: SIZE }, () => ({ owner: null, bonus: null }))
+          );
+
+          // Seed 4 random bonus squares (two 2x Points, two Extra Turn)
+          const coords = [];
+          for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) coords.push([r, c]);
+          coords.sort(() => Math.random() - 0.5);
+          boxes[coords[0][0]][coords[0][1]].bonus = '2x';
+          boxes[coords[1][0]][coords[1][1]].bonus = '2x';
+          boxes[coords[2][0]][coords[2][1]].bonus = 'turn';
+          boxes[coords[3][0]][coords[3][1]].bonus = 'turn';
+
+          render();
+        }
+
+        function checkBoxes(playerIdx) {
+          let closedCount = 0;
+          let gotExtraTurnBonus = false;
+          for (let r = 0; r < SIZE; r++) {
+            for (let c = 0; c < SIZE; c++) {
+              if (boxes[r][c].owner === null &&
+                  hLines[r][c] !== null && hLines[r + 1][c] !== null &&
+                  vLines[r][c] !== null && vLines[r][c + 1] !== null) {
+                boxes[r][c].owner = playerIdx;
+                closedCount++;
+                const pts = boxes[r][c].bonus === '2x' ? 2 : 1;
+                scores[playerIdx] += pts;
+                if (boxes[r][c].bonus === '2x') {
+                  App.toast(`${PLAYER_META[playerIdx].name} claimed a ★ 2X POINT BOX! (+2)`, 'amber');
+                  Sound.play('bonus');
+                } else if (boxes[r][c].bonus === 'turn') {
+                  gotExtraTurnBonus = true;
+                  App.toast(`${PLAYER_META[playerIdx].name} triggered ⚡ EXTRA TURN SURGE!`, 'cyan');
+                  Sound.play('bonus');
+                } else {
+                  Sound.play('move');
+                }
+              }
+            }
+          }
+          return { closedCount, gotExtraTurnBonus };
+        }
+
+        function clickLine(type, r, c) {
+          if (vsAI && turn !== 0) return;
+          applyLine(type, r, c);
+        }
+
+        function applyLine(type, r, c) {
+          if (type === 'h') {
+            if (hLines[r][c] !== null) return;
+            hLines[r][c] = turn;
+          } else {
+            if (vLines[r][c] !== null) return;
+            vLines[r][c] = turn;
+          }
+
+          const { closedCount } = checkBoxes(turn);
+          if (closedCount === 0) {
+            Sound.play('click', 520);
+            turn = (turn + 1) % numPlayers;
+          }
+
+          render();
+
+          // Check game over
+          const totalClosed = boxes.flat().filter(b => b.owner !== null).length;
+          if (totalClosed === SIZE * SIZE) {
+            Sound.play('win');
+            const maxScore = Math.max(...scores);
+            const winners = scores.map((s, i) => s === maxScore ? PLAYER_META[i].name : null).filter(Boolean);
+            App.showModal('🎉 Dots & Boxes Complete!', `<p class="text-base">Winner: <strong>${winners.join(' & ')}</strong> with <strong>${maxScore} points</strong>!</p>`);
+            return;
+          }
+
+          if (vsAI && turn !== 0) {
+            setTimeout(aiTurn, 420);
+          }
+        }
+
+        function aiTurn() {
+          if (!vsAI || turn === 0) return;
+          const moves = [];
+          for (let r = 0; r <= SIZE; r++) {
+            for (let c = 0; c < SIZE; c++) {
+              if (hLines[r][c] === null) moves.push({ type: 'h', r, c });
+            }
+          }
+          for (let r = 0; r < SIZE; r++) {
+            for (let c = 0; c <= SIZE; c++) {
+              if (vLines[r][c] === null) moves.push({ type: 'v', r, c });
+            }
+          }
+          if (!moves.length) return;
+
+          // Prioritize moves that complete a box
+          for (const m of moves) {
+            if (m.type === 'h') hLines[m.r][m.c] = turn;
+            else vLines[m.r][m.c] = turn;
+
+            let completes = false;
+            for (let r = 0; r < SIZE; r++) {
+              for (let c = 0; c < SIZE; c++) {
+                if (boxes[r][c].owner === null &&
+                    hLines[r][c] !== null && hLines[r + 1][c] !== null &&
+                    vLines[r][c] !== null && vLines[r][c + 1] !== null) {
+                  completes = true;
+                }
+              }
+            }
+            if (m.type === 'h') hLines[m.r][m.c] = null;
+            else vLines[m.r][m.c] = null;
+
+            if (completes) {
+              applyLine(m.type, m.r, m.c);
+              return;
+            }
+          }
+
+          const pick = moves[Math.floor(Math.random() * moves.length)];
+          applyLine(pick.type, pick.r, pick.c);
+        }
+
+        controls.innerHTML = `
+          <div class="flex rounded-xl bg-white/5 p-1 border border-white/10">
+            <button data-p="2" class="db-p-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300">2P</button>
+            <button data-p="3" class="db-p-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950">3P</button>
+            <button data-p="4" class="db-p-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300">4P</button>
+          </div>
+          <button id="db-ai-btn" class="neon-btn px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-cyan-200">All Human</button>
+          <button id="db-reset-btn" class="neon-btn px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-slate-200">New Board</button>
+        `;
+
+        controls.querySelectorAll('.db-p-btn').forEach(btn => {
+          btn.onclick = () => {
+            Sound.play('click');
+            numPlayers = parseInt(btn.dataset.p, 10);
+            controls.querySelectorAll('.db-p-btn').forEach(b => b.className = 'db-p-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300');
+            btn.className = 'db-p-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950';
+            init();
+          };
+        });
+
+        document.getElementById('db-ai-btn').onclick = (e) => {
+          Sound.play('click');
+          vsAI = !vsAI;
+          e.target.textContent = vsAI ? '1P + AI Bots' : 'All Human';
+          init();
+        };
+        document.getElementById('db-reset-btn').onclick = () => { Sound.play('click'); init(); };
+
+        function render() {
+          scoreboard.innerHTML = PLAYER_META.slice(0, numPlayers).map((p, i) => `
+            <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl border transition-all ${turn === i ? `${p.bg} ${p.border} scale-105 shadow-lg` : 'border-white/10 opacity-70'}">
+              <span class="w-3 h-3 rounded-full" style="background:${p.color}"></span>
+              <span class="text-xs sm:text-sm font-bold ${p.text}">${vsAI && i > 0 ? `Bot ${i}` : p.name}:</span>
+              <span class="font-display font-black text-white text-sm sm:text-base">${scores[i]}</span>
+            </div>
+          `).join('');
+
+          const cellPx = Math.min(68, Math.floor((Math.min(window.innerWidth - 70, 440)) / SIZE));
+          const dotPx = 14;
+          const lineThick = 10;
+
+          let html = `<div class="p-4 rounded-2xl bg-slate-950/70 border border-white/10 shadow-inner">`;
+          for (let r = 0; r <= SIZE; r++) {
+            // Horizontal dots + hLines row
+            html += `<div class="flex items-center">`;
+            for (let c = 0; c <= SIZE; c++) {
+              html += `<div style="width:${dotPx}px;height:${dotPx}px" class="rounded-full bg-white shadow-[0_0_8px_#fff] z-10"></div>`;
+              if (c < SIZE) {
+                const owner = hLines[r][c];
+                const bg = owner !== null ? `background:${PLAYER_META[owner].color};box-shadow:0 0 12px ${PLAYER_META[owner].color}` : '';
+                html += `<button data-t="h" data-r="${r}" data-c="${c}" style="width:${cellPx}px;height:${lineThick}px;${bg}" class="db-line rounded-full mx-0.5 transition-all ${owner === null ? 'bg-white/10 hover:bg-cyan-400/50 cursor-pointer' : ''}"></button>`;
+              }
+            }
+            html += `</div>`;
+
+            // Vertical lines + Boxes row
+            if (r < SIZE) {
+              html += `<div class="flex items-center">`;
+              for (let c = 0; c <= SIZE; c++) {
+                const vOwner = vLines[r][c];
+                const vBg = vOwner !== null ? `background:${PLAYER_META[vOwner].color};box-shadow:0 0 12px ${PLAYER_META[vOwner].color}` : '';
+                html += `<button data-t="v" data-r="${r}" data-c="${c}" style="width:${lineThick}px;height:${cellPx}px;margin-left:${(dotPx - lineThick) / 2}px;margin-right:${(dotPx - lineThick) / 2}px;${vBg}" class="db-line rounded-full my-0.5 transition-all ${vOwner === null ? 'bg-white/10 hover:bg-cyan-400/50 cursor-pointer' : ''}"></button>`;
+
+                if (c < SIZE) {
+                  const box = boxes[r][c];
+                  const bStyle = box.owner !== null ? `background:${PLAYER_META[box.owner].color}33;border-color:${PLAYER_META[box.owner].color}` : '';
+                  let label = '';
+                  if (box.bonus === '2x') label = '<span class="text-amber-300 font-black text-xs sm:text-sm drop-shadow">★ 2x</span>';
+                  else if (box.bonus === 'turn') label = '<span class="text-cyan-300 font-black text-xs sm:text-sm drop-shadow">⚡ +1</span>';
+                  else if (box.owner !== null) label = `<span class="font-display font-bold text-xs text-white">${PLAYER_META[box.owner].name[0]}</span>`;
+
+                  html += `<div style="width:${cellPx}px;height:${cellPx}px;${bStyle}" class="mx-0.5 rounded-xl border border-white/5 flex items-center justify-center transition-all ${box.owner !== null ? 'animate-pop' : ''}">${label}</div>`;
+                }
+              }
+              html += `</div>`;
+            }
+          }
+          html += `</div>`;
+          stage.innerHTML = html;
+
+          stage.querySelectorAll('.db-line').forEach(btn => {
+            btn.onclick = () => clickLine(btn.dataset.t, parseInt(btn.dataset.r, 10), parseInt(btn.dataset.c, 10));
+          });
+        }
+
+        init();
+        return () => {};
+      }
+    };
+
+    /*************************************************************************
+     * GAME 3: QWIRKLE-STYLE COLOR & SHAPE GRID ("CHROMAGRID")
+     *************************************************************************/
+    const QwirkleGame = {
+      mount({ stage, controls, scoreboard }) {
+        const COLORS = ['#f43f5e', '#22d3ee', '#fbbf24', '#10b981', '#a855f7', '#f97316'];
+        const SHAPES = ['circle', 'diamond', 'star', 'square', 'triangle', 'clover'];
+        const GRID_SIZE = 9; // 9x9 dynamic center-seeded board
+        const PLAYER_NAMES = ['Player 1', 'Player 2', 'Player 3', 'Player 4'];
+
+        let numPlayers = 2;
+        let vsAI = true;
+        let turn = 0;
+        let scores = [];
+        let bag = [];
+        let hands = [];
+        let grid = [];
+        let selectedHandIdx = 0;
+
+        function renderShapeSVG(color, shape, size = 30) {
+          let inner = '';
+          if (shape === 'circle') inner = `<circle cx="16" cy="16" r="10" fill="${color}" />`;
+          else if (shape === 'square') inner = `<rect x="7" y="7" width="18" height="18" rx="3" fill="${color}" />`;
+          else if (shape === 'diamond') inner = `<polygon points="16,4 28,16 16,28 4,16" fill="${color}" />`;
+          else if (shape === 'triangle') inner = `<polygon points="16,5 28,26 4,26" fill="${color}" />`;
+          else if (shape === 'star') inner = `<polygon points="16,3 20,11 29,12 22,18 24,27 16,22 8,27 10,18 3,12 12,11" fill="${color}" />`;
+          else inner = `<circle cx="16" cy="9" r="5" fill="${color}"/><circle cx="16" cy="23" r="5" fill="${color}"/><circle cx="9" cy="16" r="5" fill="${color}"/><circle cx="23" cy="16" r="5" fill="${color}"/>`;
+          return `<svg width="${size}" height="${size}" viewBox="0 0 32 32" class="drop-shadow">${inner}</svg>`;
+        }
+
+        function init() {
+          scores = Array(numPlayers).fill(0);
+          turn = 0;
+          selectedHandIdx = 0;
+          bag = [];
+          // 2 copies of each color+shape combo = 72 tiles
+          for (let copy = 0; copy < 2; copy++) {
+            for (let c = 0; c < COLORS.length; c++) {
+              for (let s = 0; s < SHAPES.length; s++) {
+                bag.push({ c, s });
+              }
+            }
+          }
+          bag.sort(() => Math.random() - 0.5);
+
+          grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
+          // Seed center tile
+          const mid = Math.floor(GRID_SIZE / 2);
+          grid[mid][mid] = bag.pop();
+
+          hands = Array.from({ length: numPlayers }, () => drawTiles(6));
+          render();
+        }
+
+        function drawTiles(count) {
+          const arr = [];
+          while (arr.length < count && bag.length > 0) arr.push(bag.pop());
+          return arr;
+        }
+
+        function isValidLine(tiles) {
+          if (tiles.length <= 1) return true;
+          const sameColor = tiles.every(t => t.c === tiles[0].c);
+          const sameShape = tiles.every(t => t.s === tiles[0].s);
+          if (!sameColor && !sameShape) return false;
+          // No exact duplicates
+          const keys = new Set(tiles.map(t => `${t.c}-${t.s}`));
+          return keys.size === tiles.length;
+        }
+
+        function canPlace(r, c, tile) {
+          if (!tile || grid[r][c] !== null) return false;
+          // Must touch at least one existing tile
+          const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+          const hasNeighbor = dirs.some(([dr, dc]) => {
+            const nr = r + dr, nc = c + dc;
+            return nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE && grid[nr][nc] !== null;
+          });
+          if (!hasNeighbor) return false;
+
+          // Collect horizontal line
+          const hLine = [tile];
+          for (let dc = -1; c + dc >= 0 && grid[r][c + dc]; dc--) hLine.push(grid[r][c + dc]);
+          for (let dc = 1; c + dc < GRID_SIZE && grid[r][c + dc]; dc++) hLine.push(grid[r][c + dc]);
+
+          // Collect vertical line
+          const vLine = [tile];
+          for (let dr = -1; r + dr >= 0 && grid[r + dr][c]; dr--) vLine.push(grid[r + dr][c]);
+          for (let dr = 1; r + dr < GRID_SIZE && grid[r + dr][c]; dr++) vLine.push(grid[r + dr][c]);
+
+          return isValidLine(hLine) && isValidLine(vLine);
+        }
+
+        function placeTile(r, c) {
+          const tile = hands[turn][selectedHandIdx];
+          if (!canPlace(r, c, tile)) return;
+
+          grid[r][c] = tile;
+          hands[turn].splice(selectedHandIdx, 1);
+          if (bag.length > 0) hands[turn].push(bag.pop());
+          selectedHandIdx = 0;
+
+          // Score lines
+          let hCount = 1;
+          for (let dc = -1; c + dc >= 0 && grid[r][c + dc]; dc--) hCount++;
+          for (let dc = 1; c + dc < GRID_SIZE && grid[r][c + dc]; dc++) hCount++;
+
+          let vCount = 1;
+          for (let dr = -1; r + dr >= 0 && grid[r + dr][c]; dr--) vCount++;
+          for (let dr = 1; r + dr < GRID_SIZE && grid[r + dr][c]; dr++) vCount++;
+
+          let gained = 0;
+          if (hCount > 1) gained += hCount + (hCount === 6 ? 6 : 0);
+          if (vCount > 1) gained += vCount + (vCount === 6 ? 6 : 0);
+          if (gained === 0) gained = 1;
+
+          scores[turn] += gained;
+          if (hCount === 6 || vCount === 6) {
+            Sound.play('bonus');
+            App.toast(`CHROMA 6-LINE BONUS! +${gained} Points!`, 'amber');
+          } else {
+            Sound.play('move');
+            App.toast(`+${gained} pts!`, 'cyan');
+          }
+
+          turn = (turn + 1) % numPlayers;
+          render();
+
+          // Check if current player has any valid move; if not, swap hand or end game
+          if (!hasAnyMove(turn)) {
+            if (bag.length > 0) {
+              bag.push(...hands[turn]);
+              bag.sort(() => Math.random() - 0.5);
+              hands[turn] = drawTiles(6);
+              App.toast('No valid moves — refreshed tile rack!', 'amber');
+              render();
+            } else {
+              Sound.play('win');
+              const maxS = Math.max(...scores);
+              const winIdx = scores.indexOf(maxS);
+              App.showModal('🔷 ChromaGrid Complete!', `<p class="text-base"><strong>${PLAYER_NAMES[winIdx]}</strong> wins with <strong>${maxS} points</strong>!</p>`);
+              return;
+            }
+          }
+
+          if (vsAI && turn !== 0) {
+            setTimeout(aiMove, 500);
+          }
+        }
+
+        function hasAnyMove(pIdx) {
+          for (let h = 0; h < hands[pIdx].length; h++) {
+            for (let r = 0; r < GRID_SIZE; r++) {
+              for (let c = 0; c < GRID_SIZE; c++) {
+                if (canPlace(r, c, hands[pIdx][h])) return true;
+              }
+            }
+          }
+          return false;
+        }
+
+        function aiMove() {
+          if (!vsAI || turn === 0) return;
+          for (let h = 0; h < hands[turn].length; h++) {
+            for (let r = 0; r < GRID_SIZE; r++) {
+              for (let c = 0; c < GRID_SIZE; c++) {
+                if (canPlace(r, c, hands[turn][h])) {
+                  selectedHandIdx = h;
+                  placeTile(r, c);
+                  return;
+                }
+              }
+            }
+          }
+        }
+
+        controls.innerHTML = `
+          <div class="flex rounded-xl bg-white/5 p-1 border border-white/10">
+            <button data-p="2" class="qw-p-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950">2P</button>
+            <button data-p="3" class="qw-p-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300">3P</button>
+            <button data-p="4" class="qw-p-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300">4P</button>
+          </div>
+          <button id="qw-ai-btn" class="neon-btn px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-cyan-200">1P + AI</button>
+          <button id="qw-swap-btn" class="neon-btn px-3 py-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-xs font-bold text-amber-200">Swap Rack</button>
+          <button id="qw-reset-btn" class="neon-btn px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-slate-200">Reset</button>
+        `;
+
+        controls.querySelectorAll('.qw-p-btn').forEach(btn => {
+          btn.onclick = () => {
+            Sound.play('click');
+            numPlayers = parseInt(btn.dataset.p, 10);
+            controls.querySelectorAll('.qw-p-btn').forEach(b => b.className = 'qw-p-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300');
+            btn.className = 'qw-p-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950';
+            init();
+          };
+        });
+        document.getElementById('qw-ai-btn').onclick = (e) => {
+          Sound.play('click');
+          vsAI = !vsAI;
+          e.target.textContent = vsAI ? '1P + AI' : 'All Human';
+          init();
+        };
+        document.getElementById('qw-swap-btn').onclick = () => {
+          if (vsAI && turn !== 0) return;
+          if (bag.length === 0) return App.toast('Tile bag is empty!', 'rose');
+          Sound.play('move');
+          bag.push(...hands[turn]);
+          bag.sort(() => Math.random() - 0.5);
+          hands[turn] = drawTiles(6);
+          turn = (turn + 1) % numPlayers;
+          render();
+          if (vsAI && turn !== 0) setTimeout(aiMove, 450);
+        };
+        document.getElementById('qw-reset-btn').onclick = () => { Sound.play('click'); init(); };
+
+        function render() {
+          scoreboard.innerHTML = `
+            <div class="flex flex-wrap gap-2">
+              ${Array.from({ length: numPlayers }, (_, i) => `
+                <div class="px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-bold ${turn === i ? 'bg-cyan-500/20 border-cyan-400 text-white' : 'border-white/10 text-slate-400'}">
+                  ${vsAI && i > 0 ? `AI ${i}` : PLAYER_NAMES[i]}: <span class="font-display text-cyan-300">${scores[i]}</span>
+                </div>
+              `).join('')}
+            </div>
+            <div class="text-xs text-slate-400 font-semibold">Bag: <span class="text-white">${bag.length}</span> tiles</div>
+          `;
+
+          const activeTile = hands[turn]?.[selectedHandIdx];
+          let gridHtml = `<div class="overflow-auto max-w-full p-2"><div class="grid gap-1.5 mx-auto" style="grid-template-columns: repeat(${GRID_SIZE}, minmax(36px, 44px));">`;
+          for (let r = 0; r < GRID_SIZE; r++) {
+            for (let c = 0; c < GRID_SIZE; c++) {
+              const cell = grid[r][c];
+              const valid = !cell && !(vsAI && turn !== 0) && canPlace(r, c, activeTile);
+              if (cell) {
+                gridHtml += `<div class="aspect-square rounded-xl bg-slate-900 border border-white/20 flex items-center justify-center shadow-md animate-pop">${renderShapeSVG(COLORS[cell.c], SHAPES[cell.s], 28)}</div>`;
+              } else if (valid) {
+                gridHtml += `<button data-r="${r}" data-c="${c}" class="qw-slot aspect-square rounded-xl bg-emerald-500/20 border-2 border-dashed border-emerald-400 hover:bg-emerald-400/35 cursor-pointer transition-all"></button>`;
+              } else {
+                gridHtml += `<div class="aspect-square rounded-xl bg-white/[0.03] border border-white/5"></div>`;
+              }
+            }
+          }
+          gridHtml += `</div></div>`;
+
+          // Player Hand Rack
+          let rackHtml = `<div class="mt-4 p-3 rounded-2xl bg-slate-950/80 border border-white/10 flex flex-col items-center gap-2 w-full max-w-md">
+            <span class="text-xs font-bold text-cyan-300 uppercase tracking-wider">${vsAI && turn !== 0 ? 'AI Thinking...' : `${PLAYER_NAMES[turn]}'s Tile Rack (Tap tile, then tap glowing slot)`}</span>
+            <div class="flex gap-2 justify-center flex-wrap">
+              ${(hands[turn] || []).map((t, idx) => `
+                <button data-idx="${idx}" class="qw-hand w-12 h-12 rounded-xl bg-slate-900 flex items-center justify-center transition-all ${selectedHandIdx === idx ? 'ring-2 ring-amber-400 scale-110 bg-slate-800' : 'border border-white/15 opacity-80 hover:opacity-100'}">
+                  ${renderShapeSVG(COLORS[t.c], SHAPES[t.s], 30)}
+                </button>
+              `).join('')}
+            </div>
+          </div>`;
+
+          stage.innerHTML = gridHtml + rackHtml;
+
+          stage.querySelectorAll('.qw-hand').forEach(b => {
+            b.onclick = () => {
+              if (vsAI && turn !== 0) return;
+              Sound.play('click', 650);
+              selectedHandIdx = parseInt(b.dataset.idx, 10);
+              render();
+            };
+          });
+
+          stage.querySelectorAll('.qw-slot').forEach(b => {
+            b.onclick = () => placeTile(parseInt(b.dataset.r, 10), parseInt(b.dataset.c, 10));
+          });
+        }
+
+        init();
+        return () => {};
+      }
+    };
+
+    /*************************************************************************
+     * GAME 4: TSURO-STYLE PATH TILES ("STARPATH")
+     *************************************************************************/
+    const TsuroGame = {
+      mount({ stage, controls, scoreboard }) {
+        // 6x6 grid. Each tile has 8 ports (0..7 clockwise: Top:0,1; Right:2,3; Bottom:4,5; Left:6,7)
+        const N = 6;
+        const SHIPS = [
+          { name: 'Cyan Comet', color: '#22d3ee' },
+          { name: 'Rose Nova', color: '#f43f5e' },
+          { name: 'Amber Falcon', color: '#fbbf24' },
+          { name: 'Emerald Viper', color: '#10b981' }
+        ];
+
+        // Port coordinates inside a unit [0..1] tile
+        const PORT_POS = [
+          [0.33, 0], [0.67, 0],     // 0, 1 (Top)
+          [1, 0.33], [1, 0.67],     // 2, 3 (Right)
+          [0.67, 1], [0.33, 1],     // 4, 5 (Bottom)
+          [0, 0.67], [0, 0.33]      // 6, 7 (Left)
+        ];
+
+        // Exit port transition to neighbor tile [dr, dc, entryPort]
+        const EXIT_MAP = [
+          [-1, 0, 5], [-1, 0, 4],   // 0->5, 1->4
+          [0, 1, 7],  [0, 1, 6],    // 2->7, 3->6
+          [1, 0, 1],  [1, 0, 0],    // 4->1, 5->0
+          [0, -1, 3], [0, -1, 2]    // 6->3, 7->2
+        ];
+
+        let numPlayers = 2;
+        let vsAI = true;
+        let board = [];
+        let players = [];
+        let turn = 0;
+        let hands = [];
+        let selectedHand = 0;
+        let gameOver = false;
+
+        function generateRandomTile() {
+          const ports = [0, 1, 2, 3, 4, 5, 6, 7].sort(() => Math.random() - 0.5);
+          const map = Array(8);
+          for (let i = 0; i < 8; i += 2) {
+            map[ports[i]] = ports[i + 1];
+            map[ports[i + 1]] = ports[i];
+          }
+          return map;
+        }
+
+        function rotateTile(map) {
+          const next = Array(8);
+          for (let p = 0; p < 8; p++) {
+            next[(p + 2) % 8] = (map[p] + 2) % 8;
+          }
+          return next;
+        }
+
+        function init() {
+          board = Array.from({ length: N }, () => Array(N).fill(null));
+          gameOver = false;
+          turn = 0;
+          selectedHand = 0;
+
+          // Starting perimeter positions (outside board pointing into an edge cell)
+          const starts = [
+            { r: 0, c: 1, port: 0, alive: true }, // Top entering (0,1) at port 0
+            { r: N - 1, c: 4, port: 4, alive: true }, // Bottom entering (5,4) at port 4
+            { r: 1, c: N - 1, port: 2, alive: true }, // Right entering (1,5) at port 2
+            { r: 4, c: 0, port: 6, alive: true }  // Left entering (4,0) at port 6
+          ];
+          players = starts.slice(0, numPlayers).map((s, i) => ({ ...s, ...SHIPS[i] }));
+          hands = Array.from({ length: numPlayers }, () => [generateRandomTile(), generateRandomTile(), generateRandomTile()]);
+          render();
+        }
+
+        function renderTileSVG(map, size = 64, highlight = false) {
+          const drawn = new Set();
+          let paths = '';
+          for (let p = 0; p < 8; p++) {
+            const q = map[p];
+            const key = p < q ? `${p}-${q}` : `${q}-${p}`;
+            if (drawn.has(key)) continue;
+            drawn.add(key);
+            const [x1, y1] = PORT_POS[p];
+            const [x2, y2] = PORT_POS[q];
+            paths += `<path d="M ${x1 * 100} ${y1 * 100} Q 50 50 ${x2 * 100} ${y2 * 100}" fill="none" stroke="${highlight ? '#38bdf8' : '#818cf8'}" stroke-width="6" stroke-linecap="round" />`;
+          }
+          return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" class="rounded-lg bg-slate-900 border ${highlight ? 'border-cyan-400' : 'border-indigo-500/40'}">${paths}</svg>`;
+        }
+
+        function placeTileForCurrentPlayer() {
+          if (gameOver) return;
+          const p = players[turn];
+          if (!p.alive) return;
+
+          const { r, c } = p;
+          if (board[r][c] !== null) return;
+
+          board[r][c] = hands[turn][selectedHand];
+          hands[turn][selectedHand] = generateRandomTile();
+          Sound.play('move');
+
+          // Advance ALL alive ships as far as connected tiles allow
+          players.forEach((ship, idx) => {
+            if (!ship.alive) return;
+            while (ship.r >= 0 && ship.r < N && ship.c >= 0 && ship.c < N && board[ship.r][ship.c] !== null) {
+              const exitPort = board[ship.r][ship.c][ship.port];
+              const [dr, dc, nextEntry] = EXIT_MAP[exitPort];
+              ship.r += dr;
+              ship.c += dc;
+              ship.port = nextEntry;
+
+              if (ship.r < 0 || ship.r >= N || ship.c < 0 || ship.c >= N) {
+                ship.alive = false;
+                Sound.play('capture');
+                App.toast(`${ship.name} drifted into deep space!`, 'rose');
+                break;
+              }
+            }
+          });
+
+          // Check ship-to-ship collision on same cell+port
+          for (let i = 0; i < players.length; i++) {
+            for (let j = i + 1; j < players.length; j++) {
+              if (players[i].alive && players[j].alive &&
+                  players[i].r === players[j].r && players[i].c === players[j].c && players[i].port === players[j].port) {
+                players[i].alive = false;
+                players[j].alive = false;
+                Sound.play('capture');
+                App.toast(`${players[i].name} & ${players[j].name} collided!`, 'rose');
+              }
+            }
+          }
+
+          const aliveShips = players.filter(s => s.alive);
+          if (aliveShips.length <= 1) {
+            gameOver = true;
+            Sound.play('win');
+            const msg = aliveShips.length === 1
+              ? `<strong>${aliveShips[0].name}</strong> is the last starship navigating the sector!`
+              : `All ships vanished into the cosmos — Draw!`;
+            App.showModal('🛸 StarPath Victory!', `<p class="text-base">${msg}</p>`);
+            render();
+            return;
+          }
+
+          // Advance turn to next alive player
+          for (let step = 1; step <= numPlayers; step++) {
+            const nxt = (turn + step) % numPlayers;
+            if (players[nxt].alive) {
+              turn = nxt;
+              break;
+            }
+          }
+          selectedHand = 0;
+          render();
+
+          if (vsAI && turn !== 0 && !gameOver) {
+            setTimeout(() => {
+              // AI tries rotations to find one that keeps it alive
+              for (let rot = 0; rot < 4; rot++) {
+                const candidate = hands[turn][0];
+                const exitP = candidate[players[turn].port];
+                const [dr, dc] = EXIT_MAP[exitP];
+                const nr = players[turn].r + dr, nc = players[turn].c + dc;
+                if (nr >= 0 && nr < N && nc >= 0 && nc < N) break;
+                hands[turn][0] = rotateTile(hands[turn][0]);
+              }
+              placeTileForCurrentPlayer();
+            }, 520);
+          }
+        }
+
+        controls.innerHTML = `
+          <div class="flex rounded-xl bg-white/5 p-1 border border-white/10">
+            <button data-p="2" class="ts-p-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950">2P</button>
+            <button data-p="3" class="ts-p-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300">3P</button>
+            <button data-p="4" class="ts-p-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300">4P</button>
+          </div>
+          <button id="ts-ai-btn" class="neon-btn px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-cyan-200">1P + AI</button>
+          <button id="ts-rot-btn" class="neon-btn px-3 py-2 rounded-xl bg-indigo-500/30 border border-indigo-400/50 text-xs font-bold text-indigo-200">↻ Rotate Tile</button>
+          <button id="ts-reset-btn" class="neon-btn px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-slate-200">Reset</button>
+        `;
+
+        controls.querySelectorAll('.ts-p-btn').forEach(btn => {
+          btn.onclick = () => {
+            Sound.play('click');
+            numPlayers = parseInt(btn.dataset.p, 10);
+            controls.querySelectorAll('.ts-p-btn').forEach(b => b.className = 'ts-p-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300');
+            btn.className = 'ts-p-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950';
+            init();
+          };
+        });
+        document.getElementById('ts-ai-btn').onclick = (e) => {
+          Sound.play('click');
+          vsAI = !vsAI;
+          e.target.textContent = vsAI ? '1P + AI' : 'All Human';
+          init();
+        };
+        document.getElementById('ts-rot-btn').onclick = () => {
+          if (gameOver || (vsAI && turn !== 0)) return;
+          Sound.play('click', 680);
+          hands[turn][selectedHand] = rotateTile(hands[turn][selectedHand]);
+          render();
+        };
+        document.getElementById('ts-reset-btn').onclick = () => { Sound.play('click'); init(); };
+
+        function render() {
+          scoreboard.innerHTML = players.map((p, i) => `
+            <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-bold ${!p.alive ? 'opacity-35 line-through border-white/5' : (turn === i ? 'bg-white/10 border-cyan-400 text-white' : 'border-white/10 text-slate-300')}">
+              <span class="w-3 h-3 rounded-full" style="background:${p.color}"></span>
+              <span>${vsAI && i > 0 ? `AI ${i}` : p.name}</span>
+            </div>
+          `).join('');
+
+          const activeShip = players[turn];
+          let gridHtml = `<div class="grid gap-1 p-2 rounded-2xl bg-slate-950/80 border border-indigo-500/30" style="grid-template-columns: repeat(${N}, minmax(44px, 58px));">`;
+          for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) {
+              const tile = board[r][c];
+              const isTarget = !gameOver && activeShip && activeShip.alive && activeShip.r === r && activeShip.c === c;
+              const shipsHere = players.filter(s => s.alive && s.r === r && s.c === c);
+
+              let markers = shipsHere.map(s => {
+                const [px, py] = PORT_POS[s.port];
+                return `<div style="left:${px * 100}%;top:${py * 100}%;background:${s.color};box-shadow:0 0 10px ${s.color}" class="absolute -translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full border-2 border-white z-20"></div>`;
+              }).join('');
+
+              if (tile) {
+                gridHtml += `<div class="relative aspect-square">${renderTileSVG(tile, 58, false)}${markers}</div>`;
+              } else if (isTarget) {
+                gridHtml += `<button id="ts-place-target" class="relative aspect-square rounded-lg bg-cyan-500/25 border-2 border-dashed border-cyan-400 hover:bg-cyan-400/40 cursor-pointer flex items-center justify-center animate-pulse">${markers}<span class="text-[10px] font-black text-cyan-200">PLACE</span></button>`;
+              } else {
+                gridHtml += `<div class="relative aspect-square rounded-lg bg-white/[0.03] border border-white/10">${markers}</div>`;
+              }
+            }
+          }
+          gridHtml += `</div>`;
+
+          // Hand rack
+          const handHtml = `<div class="mt-4 p-3 rounded-2xl bg-slate-950/80 border border-white/10 flex flex-col items-center gap-2">
+            <span class="text-xs font-bold text-cyan-300">${vsAI && turn !== 0 ? 'AI Navigating...' : `${activeShip.name}: Pick a tile, Rotate if needed, then tap the glowing PLACE slot!`}</span>
+            <div class="flex gap-3">
+              ${hands[turn].map((t, idx) => `
+                <button data-idx="${idx}" class="ts-hand p-1 rounded-xl transition-all ${selectedHand === idx ? 'ring-2 ring-amber-400 scale-110' : 'opacity-70 hover:opacity-100'}">
+                  ${renderTileSVG(t, 60, selectedHand === idx)}
+                </button>
+              `).join('')}
+            </div>
+          </div>`;
+
+          stage.innerHTML = gridHtml + handHtml;
+
+          const placeBtn = document.getElementById('ts-place-target');
+          if (placeBtn && !(vsAI && turn !== 0)) {
+            placeBtn.onclick = placeTileForCurrentPlayer;
+          }
+          stage.querySelectorAll('.ts-hand').forEach(b => {
+            b.onclick = () => {
+              if (vsAI && turn !== 0) return;
+              Sound.play('click', 640);
+              selectedHand = parseInt(b.dataset.idx, 10);
+              render();
+            };
+          });
+        }
+
+        init();
+        return () => {};
+      }
+    };
+
+    /*************************************************************************
+     * GAME 5: CO-OP MEMORY & MONSTER BATTLE ("MYTHIC MATCH CO-OP")
+     *************************************************************************/
+    const CoopMonsterGame = {
+      mount({ stage, controls, scoreboard }) {
+        const BOSSES = [
+          { name: 'Nebula Hatchling (Kid-Friendly)', emoji: '🐲', hp: 80, maxHp: 80, dmg: 1 },
+          { name: 'Starlight Kraken (Heroic)', emoji: '🐙', hp: 120, maxHp: 120, dmg: 2 },
+          { name: 'Galactic Obsidian Dragon (Legendary)', emoji: '🐉', hp: 160, maxHp: 160, dmg: 2 }
+        ];
+        const SYMBOLS = [
+          { icon: '⚔️', label: 'Slash', type: 'dmg', val: 20 },
+          { icon: '🔥', label: 'Fireball', type: 'dmg', val: 25 },
+          { icon: '⚡', label: 'Thunder', type: 'dmg', val: 20 },
+          { icon: '🏹', label: 'Star Bow', type: 'dmg', val: 15 },
+          { icon: '💖', label: 'Team Heal', type: 'heal', val: 2 },
+          { icon: '🛡️', label: 'Aegis Shield', type: 'shield', val: 1 },
+          { icon: '🌟', label: 'Supernova', type: 'dmg', val: 30 },
+          { icon: '🧪', label: 'Elixir', type: 'heal', val: 1 }
+        ];
+
+        let diffIdx = 0;
+        let boss = null;
+        let teamHp = 8;
+        let maxTeamHp = 8;
+        let shield = 0;
+        let bossCountdown = 4; // Boss attacks every 4 mismatches
+        let cards = [];
+        let flipped = [];
+        let lockBoard = false;
+
+        function init() {
+          boss = { ...BOSSES[diffIdx] };
+          teamHp = 8;
+          maxTeamHp = 8;
+          shield = 0;
+          bossCountdown = 4;
+          flipped = [];
+          lockBoard = false;
+
+          const deck = [...SYMBOLS, ...SYMBOLS].map((item, idx) => ({
+            id: idx,
+            ...item,
+            matched: false
+          }));
+          deck.sort(() => Math.random() - 0.5);
+          cards = deck;
+          render();
+        }
+
+        function flipCard(idx) {
+          if (lockBoard || cards[idx].matched || flipped.includes(idx)) return;
+          Sound.play('click', 580);
+          flipped.push(idx);
+          render();
+
+          if (flipped.length === 2) {
+            lockBoard = true;
+            const [a, b] = flipped;
+            if (cards[a].icon === cards[b].icon) {
+              setTimeout(() => {
+                cards[a].matched = true;
+                cards[b].matched = true;
+                const item = cards[a];
+                if (item.type === 'dmg') {
+                  boss.hp = Math.max(0, boss.hp - item.val);
+                  Sound.play('capture');
+                  App.toast(`TEAM COMBO! ${item.icon} dealt ${item.val} DMG to ${boss.name.split(' (')[0]}!`, 'emerald');
+                } else if (item.type === 'heal') {
+                  teamHp = Math.min(maxTeamHp, teamHp + item.val);
+                  Sound.play('bonus');
+                  App.toast(`TEAM HEAL! Restored +${item.val} Hearts!`, 'cyan');
+                } else if (item.type === 'shield') {
+                  shield += 1;
+                  Sound.play('bonus');
+                  App.toast(`AEGIS SHIELD UP! Next boss attack blocked!`, 'amber');
+                }
+
+                flipped = [];
+                lockBoard = false;
+
+                // Reshuffle unmatched if all cleared but boss still alive
+                if (boss.hp > 0 && cards.every(c => c.matched)) {
+                  App.toast('Fresh spell cards dealt!', 'cyan');
+                  cards.forEach(c => c.matched = false);
+                  cards.sort(() => Math.random() - 0.5);
+                }
+
+                render();
+
+                if (boss.hp <= 0) {
+                  Sound.play('win');
+                  App.showModal('🏆 TEAM VICTORY!', `<p class="text-base">Amazing teamwork! Your squad defeated the <strong>${boss.name}</strong> together!</p>`);
+                }
+              }, 500);
+            } else {
+              setTimeout(() => {
+                flipped = [];
+                bossCountdown--;
+                if (bossCountdown <= 0) {
+                  bossCountdown = 4;
+                  if (shield > 0) {
+                    shield--;
+                    Sound.play('move');
+                    App.toast('🛡️ Your Shield blocked the Boss attack!', 'cyan');
+                  } else {
+                    teamHp = Math.max(0, teamHp - boss.dmg);
+                    Sound.play('error');
+                    App.toast(`💥 Boss Monster attacked for -${boss.dmg} Hearts!`, 'rose');
+                  }
+                }
+                lockBoard = false;
+                render();
+
+                if (teamHp <= 0) {
+                  App.showModal('💫 Out of Hearts!', `<p class="text-base">The Boss Monster overwhelmed the squad—hit <strong>New Battle</strong> to team up and try again!</p>`);
+                }
+              }, 750);
+            }
+          }
+        }
+
+        controls.innerHTML = `
+          <div class="flex rounded-xl bg-white/5 p-1 border border-white/10">
+            <button data-d="0" class="cm-d-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950">Kid Mode</button>
+            <button data-d="1" class="cm-d-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300">Heroic</button>
+            <button data-d="2" class="cm-d-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300">Legendary</button>
+          </div>
+          <button id="cm-reset-btn" class="neon-btn px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-slate-200">New Battle</button>
+        `;
+
+        controls.querySelectorAll('.cm-d-btn').forEach(btn => {
+          btn.onclick = () => {
+            Sound.play('click');
+            diffIdx = parseInt(btn.dataset.d, 10);
+            controls.querySelectorAll('.cm-d-btn').forEach(b => b.className = 'cm-d-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300');
+            btn.className = 'cm-d-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950';
+            init();
+          };
+        });
+        document.getElementById('cm-reset-btn').onclick = () => { Sound.play('click'); init(); };
+
+        function render() {
+          const bossPct = Math.round((boss.hp / boss.maxHp) * 100);
+          scoreboard.innerHTML = `
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-rose-300 uppercase">Team Hearts:</span>
+              <span class="text-sm sm:text-base tracking-wider">${'❤️'.repeat(teamHp)}${'🖤'.repeat(maxTeamHp - teamHp)}</span>
+              ${shield > 0 ? `<span class="px-2 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400 text-cyan-200 text-xs font-bold">🛡️ ×${shield}</span>` : ''}
+            </div>
+            <div class="text-xs font-bold text-amber-300">
+              Boss Strikes in: <span class="font-display text-sm text-white">${bossCountdown}</span> misses
+            </div>
+          `;
+
+          stage.innerHTML = `
+            <div class="w-full max-w-md space-y-4">
+              <!-- Boss Monster Header -->
+              <div class="p-4 rounded-2xl bg-gradient-to-r from-rose-950/70 via-purple-950/70 to-slate-900 border border-rose-500/40 flex items-center gap-4">
+                <div class="text-5xl animate-float">${boss.emoji}</div>
+                <div class="flex-1 space-y-1.5">
+                  <div class="flex justify-between text-xs font-bold">
+                    <span class="text-rose-200">${boss.name}</span>
+                    <span class="font-display text-white">${boss.hp} / ${boss.maxHp} HP</span>
+                  </div>
+                  <div class="w-full h-3 rounded-full bg-slate-950 overflow-hidden border border-white/10">
+                    <div class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-300" style="width:${bossPct}%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Shared Memory Card Grid -->
+              <div class="grid grid-cols-4 gap-2.5">
+                ${cards.map((c, idx) => {
+                  const isOpen = c.matched || flipped.includes(idx);
+                  return `
+                    <button data-idx="${idx}" class="cm-card aspect-square rounded-2xl border transition-all flex flex-col items-center justify-center gap-1 ${c.matched ? 'bg-emerald-500/20 border-emerald-400/50 opacity-65' : (isOpen ? 'bg-indigo-900/90 border-cyan-400 scale-105 shadow-lg' : 'bg-slate-900/90 hover:bg-slate-800 border-white/15 cursor-pointer')}">
+                      ${isOpen
+                        ? `<span class="text-2xl sm:text-3xl">${c.icon}</span><span class="text-[10px] font-bold text-cyan-200">${c.label}</span>`
+                        : `<span class="text-xl text-indigo-400/60 font-display font-black">?</span>`
+                      }
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+
+          stage.querySelectorAll('.cm-card').forEach(btn => {
+            btn.onclick = () => flipCard(parseInt(btn.dataset.idx, 10));
+          });
+        }
+
+        init();
+        return () => {};
+      }
+    };
+
+    /*************************************************************************
+     * GAME 6: STANDARD CHESS (Full legal rules + Minimax Alpha-Beta AI)
+     *************************************************************************/
+    const StandardChessGame = {
+      mount({ stage, controls, scoreboard }) {
+        const GLYPHS = {
+          w: { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙' },
+          b: { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', P: '♟' }
+        };
+        const PIECE_VAL = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000 };
+
+        let vsAI = true;
+        let aiDepth = 2;
+        let board = [];
+        let turn = 'w';
+        let selected = null;
+        let legalMoves = [];
+        let castling = { wK: true, wQ: true, bK: true, bQ: true };
+        let epTarget = null;
+        let gameOver = false;
+
+        function init() {
+          const back = ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'];
+          board = Array.from({ length: 8 }, (_, r) => {
+            if (r === 0) return back.map(t => ({ side: 'b', type: t }));
+            if (r === 1) return Array(8).fill(null).map(() => ({ side: 'b', type: 'P' }));
+            if (r === 6) return Array(8).fill(null).map(() => ({ side: 'w', type: 'P' }));
+            if (r === 7) return back.map(t => ({ side: 'w', type: t }));
+            return Array(8).fill(null);
+          });
+          turn = 'w';
+          selected = null;
+          legalMoves = [];
+          castling = { wK: true, wQ: true, bK: true, bQ: true };
+          epTarget = null;
+          gameOver = false;
+          render();
+        }
+
+        function cloneBoard(b) {
+          return b.map(row => row.map(c => c ? { ...c } : null));
+        }
+
+        function pseudoMoves(b, r, c, castleRights, ep) {
+          const p = b[r][c];
+          if (!p) return [];
+          const moves = [];
+          const s = p.side;
+          const opp = s === 'w' ? 'b' : 'w';
+          const inBounds = (nr, nc) => nr >= 0 && nr < 8 && nc >= 0 && nc < 8;
+
+          if (p.type === 'P') {
+            const dir = s === 'w' ? -1 : 1;
+            const startRow = s === 'w' ? 6 : 1;
+            if (inBounds(r + dir, c) && !b[r + dir][c]) {
+              moves.push({ r: r + dir, c });
+              if (r === startRow && !b[r + dir * 2][c]) {
+                moves.push({ r: r + dir * 2, c, doublePawn: true });
+              }
+            }
+            [-1, 1].forEach(dc => {
+              const nr = r + dir, nc = c + dc;
+              if (inBounds(nr, nc)) {
+                if (b[nr][nc] && b[nr][nc].side === opp) moves.push({ r: nr, c: nc });
+                else if (ep && ep.r === nr && ep.c === nc) moves.push({ r: nr, c: nc, enPassant: true });
+              }
+            });
+          } else if (p.type === 'N') {
+            [[-2, -1], [-2, 1], [2, -1], [2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2]].forEach(([dr, dc]) => {
+              const nr = r + dr, nc = c + dc;
+              if (inBounds(nr, nc) && (!b[nr][nc] || b[nr][nc].side === opp)) moves.push({ r: nr, c: nc });
+            });
+          } else if (p.type === 'K') {
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let dc = -1; dc <= 1; dc++) {
+                if (!dr && !dc) continue;
+                const nr = r + dr, nc = c + dc;
+                if (inBounds(nr, nc) && (!b[nr][nc] || b[nr][nc].side === opp)) moves.push({ r: nr, c: nc });
+              }
+            }
+            if (s === 'w' && r === 7 && c === 4) {
+              if (castleRights.wK && !b[7][5] && !b[7][6] && b[7][7]?.type === 'R') moves.push({ r: 7, c: 6, castle: 'wK' });
+              if (castleRights.wQ && !b[7][3] && !b[7][2] && !b[7][1] && b[7][0]?.type === 'R') moves.push({ r: 7, c: 2, castle: 'wQ' });
+            }
+            if (s === 'b' && r === 0 && c === 4) {
+              if (castleRights.bK && !b[0][5] && !b[0][6] && b[0][7]?.type === 'R') moves.push({ r: 0, c: 6, castle: 'bK' });
+              if (castleRights.bQ && !b[0][3] && !b[0][2] && !b[0][1] && b[0][0]?.type === 'R') moves.push({ r: 0, c: 2, castle: 'bQ' });
+            }
+          } else {
+            const dirs = [];
+            if (p.type === 'R' || p.type === 'Q') dirs.push([-1, 0], [1, 0], [0, -1], [0, 1]);
+            if (p.type === 'B' || p.type === 'Q') dirs.push([-1, -1], [-1, 1], [1, -1], [1, 1]);
+            for (const [dr, dc] of dirs) {
+              let nr = r + dr, nc = c + dc;
+              while (inBounds(nr, nc)) {
+                if (!b[nr][nc]) moves.push({ r: nr, c: nc });
+                else {
+                  if (b[nr][nc].side === opp) moves.push({ r: nr, c: nc });
+                  break;
+                }
+                nr += dr;
+                nc += dc;
+              }
+            }
+          }
+          return moves;
+        }
+
+        function isInCheck(b, side) {
+          let kr = -1, kc = -1;
+          for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+              if (b[r][c]?.side === side && b[r][c]?.type === 'K') { kr = r; kc = c; }
+            }
+          }
+          const opp = side === 'w' ? 'b' : 'w';
+          for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+              if (b[r][c]?.side === opp) {
+                const ms = pseudoMoves(b, r, c, {}, null);
+                if (ms.some(m => m.r === kr && m.c === kc)) return true;
+              }
+            }
+          }
+          return false;
+        }
+
+        function applyMoveToState(b, from, to, castleRights) {
+          const nb = cloneBoard(b);
+          const nc = { ...castleRights };
+          const piece = nb[from.r][from.c];
+          nb[to.r][to.c] = piece;
+          nb[from.r][from.c] = null;
+
+          if (to.enPassant) {
+            nb[from.r][to.c] = null;
+          }
+          if (to.castle === 'wK') { nb[7][5] = nb[7][7]; nb[7][7] = null; }
+          if (to.castle === 'wQ') { nb[7][3] = nb[7][0]; nb[7][0] = null; }
+          if (to.castle === 'bK') { nb[0][5] = nb[0][7]; nb[0][7] = null; }
+          if (to.castle === 'bQ') { nb[0][3] = nb[0][0]; nb[0][0] = null; }
+
+          if (piece.type === 'K') {
+            if (piece.side === 'w') { nc.wK = false; nc.wQ = false; }
+            else { nc.bK = false; nc.bQ = false; }
+          }
+          if (from.r === 7 && from.c === 0) nc.wQ = false;
+          if (from.r === 7 && from.c === 7) nc.wK = false;
+          if (from.r === 0 && from.c === 0) nc.bQ = false;
+          if (from.r === 0 && from.c === 7) nc.bK = false;
+
+          if (piece.type === 'P' && (to.r === 0 || to.r === 7)) {
+            piece.type = 'Q';
+          }
+          const nextEp = to.doublePawn ? { r: (from.r + to.r) / 2, c: from.c } : null;
+          return { board: nb, castling: nc, ep: nextEp };
+        }
+
+        function getLegalMoves(b, r, c, castleRights, ep) {
+          const p = b[r][c];
+          if (!p) return [];
+          return pseudoMoves(b, r, c, castleRights, ep).filter(m => {
+            if (m.castle && isInCheck(b, p.side)) return false;
+            const res = applyMoveToState(b, { r, c }, m, castleRights);
+            return !isInCheck(res.board, p.side);
+          });
+        }
+
+        function getAllLegalMoves(b, side, castleRights, ep) {
+          const list = [];
+          for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+              if (b[r][c]?.side === side) {
+                getLegalMoves(b, r, c, castleRights, ep).forEach(m => list.push({ from: { r, c }, to: m }));
+              }
+            }
+          }
+          return list;
+        }
+
+        function executeMove(from, to) {
+          const captured = board[to.r][to.c] || to.enPassant;
+          const res = applyMoveToState(board, from, to, castling);
+          board = res.board;
+          castling = res.castling;
+          epTarget = res.ep;
+          selected = null;
+          legalMoves = [];
+
+          Sound.play(captured ? 'capture' : 'move');
+          turn = turn === 'w' ? 'b' : 'w';
+
+          const oppMoves = getAllLegalMoves(board, turn, castling, epTarget);
+          if (oppMoves.length === 0) {
+            gameOver = true;
+            if (isInCheck(board, turn)) {
+              Sound.play('win');
+              const winSide = turn === 'w' ? 'Black' : 'White';
+              App.showModal('♛ Checkmate!', `<p class="text-base"><strong>${winSide}</strong> wins by Checkmate!</p>`);
+            } else {
+              App.showModal('🤝 Stalemate!', `<p class="text-base">The match ends in a Stalemate draw.</p>`);
+            }
+          } else if (isInCheck(board, turn)) {
+            App.toast('CHECK!', 'amber');
+          }
+
+          render();
+          if (!gameOver && vsAI && turn === 'b') {
+            setTimeout(aiTurn, 350);
+          }
+        }
+
+        function evaluate(b) {
+          let score = 0;
+          for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+              const p = b[r][c];
+              if (!p) continue;
+              const centerBonus = (3.5 - Math.abs(3.5 - r)) + (3.5 - Math.abs(3.5 - c));
+              const val = PIECE_VAL[p.type] + centerBonus * 4;
+              score += p.side === 'b' ? val : -val;
+            }
+          }
+          return score;
+        }
+
+        function minimax(b, depth, alpha, beta, maximizing, cr, ep) {
+          const side = maximizing ? 'b' : 'w';
+          const moves = getAllLegalMoves(b, side, cr, ep);
+          if (depth === 0 || moves.length === 0) {
+            if (moves.length === 0) {
+              if (isInCheck(b, side)) return maximizing ? -99999 : 99999;
+              return 0;
+            }
+            return evaluate(b);
+          }
+          if (maximizing) {
+            let maxEval = -Infinity;
+            for (const m of moves) {
+              const nxt = applyMoveToState(b, m.from, m.to, cr);
+              const ev = minimax(nxt.board, depth - 1, alpha, beta, false, nxt.castling, nxt.ep);
+              maxEval = Math.max(maxEval, ev);
+              alpha = Math.max(alpha, ev);
+              if (beta <= alpha) break;
+            }
+            return maxEval;
+          } else {
+            let minEval = Infinity;
+            for (const m of moves) {
+              const nxt = applyMoveToState(b, m.from, m.to, cr);
+              const ev = minimax(nxt.board, depth - 1, alpha, beta, true, nxt.castling, nxt.ep);
+              minEval = Math.min(minEval, ev);
+              beta = Math.min(beta, ev);
+              if (beta <= alpha) break;
+            }
+            return minEval;
+          }
+        }
+
+        function aiTurn() {
+          const moves = getAllLegalMoves(board, 'b', castling, epTarget);
+          if (!moves.length) return;
+          moves.sort(() => Math.random() - 0.5);
+          let bestMove = moves[0];
+          let bestVal = -Infinity;
+          for (const m of moves) {
+            const nxt = applyMoveToState(board, m.from, m.to, castling);
+            const val = minimax(nxt.board, aiDepth - 1, -Infinity, Infinity, false, nxt.castling, nxt.ep);
+            if (val > bestVal) {
+              bestVal = val;
+              bestMove = m;
+            }
+          }
+          executeMove(bestMove.from, bestMove.to);
+        }
+
+        controls.innerHTML = `
+          <button id="ch-mode-btn" class="neon-btn px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-cyan-200">1P vs AI</button>
+          <button id="ch-diff-btn" class="neon-btn px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-amber-200">AI: Smart</button>
+          <button id="ch-reset-btn" class="neon-btn px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-slate-200">New Game</button>
+        `;
+        document.getElementById('ch-mode-btn').onclick = (e) => {
+          Sound.play('click');
+          vsAI = !vsAI;
+          e.target.textContent = vsAI ? '1P vs AI' : '2P Pass & Play';
+          init();
+        };
+        document.getElementById('ch-diff-btn').onclick = (e) => {
+          Sound.play('click');
+          aiDepth = aiDepth === 2 ? 3 : 2;
+          e.target.textContent = aiDepth === 3 ? 'AI: Master' : 'AI: Smart';
+        };
+        document.getElementById('ch-reset-btn').onclick = () => { Sound.play('click'); init(); };
+
+        function render() {
+          scoreboard.innerHTML = `
+            <div class="px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm ${turn === 'w' ? 'bg-cyan-500/20 border border-cyan-400 text-cyan-200' : 'text-slate-400'}">♔ White</div>
+            <div class="text-xs font-display font-bold text-slate-300">${gameOver ? 'GAME OVER' : (turn === 'w' ? 'White to Move' : (vsAI ? 'Black AI Thinking...' : 'Black to Move'))}</div>
+            <div class="px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm ${turn === 'b' ? 'bg-purple-500/20 border border-purple-400 text-purple-200' : 'text-slate-400'}">♚ Black</div>
+          `;
+
+          let html = `<div class="grid grid-cols-8 border-2 border-indigo-400/40 rounded-2xl overflow-hidden shadow-2xl w-full max-w-[440px] aspect-square">`;
+          for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+              const dark = (r + c) % 2 === 1;
+              const p = board[r][c];
+              const isSel = selected && selected.r === r && selected.c === c;
+              const isMove = legalMoves.some(m => m.r === r && m.c === c);
+              let bg = dark ? 'bg-slate-800/95' : 'bg-slate-700/60';
+              if (isSel) bg = 'bg-amber-500/40';
+              html += `
+                <button data-r="${r}" data-c="${c}" class="ch-cell relative flex items-center justify-center text-2xl sm:text-4xl ${bg} hover:brightness-110 transition-all">
+                  ${p ? `<span class="${p.side === 'w' ? 'text-cyan-200 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]' : 'text-fuchsia-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]'}">${GLYPHS[p.side][p.type]}</span>` : ''}
+                  ${isMove ? `<span class="absolute w-3.5 h-3.5 rounded-full ${p ? 'ring-4 ring-rose-500/80 w-full h-full rounded-none' : 'bg-emerald-400/80'}"></span>` : ''}
+                </button>
+              `;
+            }
+          }
+          html += `</div>`;
+          stage.innerHTML = html;
+
+          stage.querySelectorAll('.ch-cell').forEach(btn => {
+            btn.onclick = () => {
+              if (gameOver || (vsAI && turn === 'b')) return;
+              const r = parseInt(btn.dataset.r, 10), c = parseInt(btn.dataset.c, 10);
+              const move = legalMoves.find(m => m.r === r && m.c === c);
+              if (selected && move) {
+                executeMove(selected, move);
+                return;
+              }
+              if (board[r][c]?.side === turn) {
+                Sound.play('click', 600);
+                selected = { r, c };
+                legalMoves = getLegalMoves(board, r, c, castling, epTarget);
+                render();
+              }
+            };
+          });
+        }
+
+        init();
+        return () => {};
+      }
+    };
+
+    /*************************************************************************
+     * GAME 7: CHECKERS (Multi-jump + King crowns + AI)
+     *************************************************************************/
+    const CheckersGame = {
+      mount({ stage, controls, scoreboard }) {
+        let vsAI = true;
+        let board = [];
+        let turn = 'r'; // 'r' (Cyan/Red bottom) vs 'b' (Amber top)
+        let selected = null;
+        let moves = [];
+        let gameOver = false;
+
+        function init() {
+          board = Array.from({ length: 8 }, (_, r) =>
+            Array.from({ length: 8 }, (_, c) => {
+              if ((r + c) % 2 === 1) {
+                if (r < 3) return { side: 'b', king: false };
+                if (r > 4) return { side: 'r', king: false };
+              }
+              return null;
+            })
+          );
+          turn = 'r';
+          selected = null;
+          moves = [];
+          gameOver = false;
+          render();
+        }
+
+        function getPieceMoves(r, c) {
+          const p = board[r][c];
+          if (!p) return [];
+          const dirs = [];
+          if (p.side === 'r' || p.king) dirs.push([-1, -1], [-1, 1]);
+          if (p.side === 'b' || p.king) dirs.push([1, -1], [1, 1]);
+
+          const res = [];
+          for (const [dr, dc] of dirs) {
+            const nr = r + dr, nc = c + dc;
+            if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+              if (!board[nr][nc]) {
+                res.push({ r: nr, c: nc });
+              } else if (board[nr][nc].side !== p.side) {
+                const jr = nr + dr, jc = nc + dc;
+                if (jr >= 0 && jr < 8 && jc >= 0 && jc < 8 && !board[jr][jc]) {
+                  res.push({ r: jr, c: jc, jump: { r: nr, c: nc } });
+                }
+              }
+            }
+          }
+          return res;
+        }
+
+        function makeMove(from, to) {
+          const p = board[from.r][from.c];
+          board[to.r][to.c] = p;
+          board[from.r][from.c] = null;
+
+          if (to.jump) {
+            board[to.jump.r][to.jump.c] = null;
+            Sound.play('capture');
+          } else {
+            Sound.play('move');
+          }
+
+          if (p.side === 'r' && to.r === 0) p.king = true;
+          if (p.side === 'b' && to.r === 7) p.king = true;
+
+          // Check chain jump
+          if (to.jump) {
+            const followJumps = getPieceMoves(to.r, to.c).filter(m => m.jump);
+            if (followJumps.length > 0) {
+              selected = { r: to.r, c: to.c };
+              moves = followJumps;
+              render();
+              if (vsAI && turn === 'b') {
+                setTimeout(() => makeMove(selected, followJumps[0]), 400);
+              }
+              return;
+            }
+          }
+
+          selected = null;
+          moves = [];
+          turn = turn === 'r' ? 'b' : 'r';
+
+          // Check win
+          let hasMove = false;
+          for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+              if (board[r][c]?.side === turn && getPieceMoves(r, c).length > 0) hasMove = true;
+            }
+          }
+          if (!hasMove) {
+            gameOver = true;
+            Sound.play('win');
+            App.showModal('🔴 Checkers Champion!', `<p class="text-base"><strong>${turn === 'r' ? 'Amber' : 'Cyan'}</strong> wins the match!</p>`);
+          }
+
+          render();
+          if (!gameOver && vsAI && turn === 'b') {
+            setTimeout(aiMove, 420);
+          }
+        }
+
+        function aiMove() {
+          const all = [];
+          for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+              if (board[r][c]?.side === 'b') {
+                getPieceMoves(r, c).forEach(m => all.push({ from: { r, c }, to: m }));
+              }
+            }
+          }
+          if (!all.length) return;
+          const jumps = all.filter(x => x.to.jump);
+          const pick = jumps.length ? jumps[Math.floor(Math.random() * jumps.length)] : all[Math.floor(Math.random() * all.length)];
+          makeMove(pick.from, pick.to);
+        }
+
+        controls.innerHTML = `
+          <button id="ck-mode-btn" class="neon-btn px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-cyan-200">1P vs AI</button>
+          <button id="ck-reset-btn" class="neon-btn px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-slate-200">Reset</button>
+        `;
+        document.getElementById('ck-mode-btn').onclick = (e) => {
+          Sound.play('click');
+          vsAI = !vsAI;
+          e.target.textContent = vsAI ? '1P vs AI' : '2P Pass & Play';
+          init();
+        };
+        document.getElementById('ck-reset-btn').onclick = () => { Sound.play('click'); init(); };
+
+        function render() {
+          const rCount = board.flat().filter(p => p?.side === 'r').length;
+          const bCount = board.flat().filter(p => p?.side === 'b').length;
+          scoreboard.innerHTML = `
+            <div class="px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm ${turn === 'r' ? 'bg-cyan-500/20 border border-cyan-400 text-cyan-200' : 'text-slate-400'}">Cyan: ${rCount}</div>
+            <div class="text-xs font-display font-bold text-slate-300">${turn === 'r' ? 'Cyan Turn' : (vsAI ? 'Amber AI...' : 'Amber Turn')}</div>
+            <div class="px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm ${turn === 'b' ? 'bg-amber-500/20 border border-amber-400 text-amber-200' : 'text-slate-400'}">Amber: ${bCount}</div>
+          `;
+
+          let html = `<div class="grid grid-cols-8 border-2 border-cyan-400/30 rounded-2xl overflow-hidden shadow-2xl w-full max-w-[430px] aspect-square">`;
+          for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+              const dark = (r + c) % 2 === 1;
+              const p = board[r][c];
+              const isSel = selected && selected.r === r && selected.c === c;
+              const isMove = moves.some(m => m.r === r && m.c === c);
+              html += `
+                <button data-r="${r}" data-c="${c}" class="ck-cell relative flex items-center justify-center ${dark ? 'bg-slate-900' : 'bg-slate-800/40'} ${isSel ? 'ring-2 ring-inset ring-white' : ''}">
+                  ${p ? `<div class="w-[74%] h-[74%] rounded-full flex items-center justify-center font-black text-xs sm:text-sm shadow-lg ${p.side === 'r' ? 'bg-gradient-to-br from-cyan-300 to-blue-600 text-slate-950 ring-2 ring-cyan-200' : 'bg-gradient-to-br from-amber-300 to-orange-600 text-slate-950 ring-2 ring-amber-200'}">${p.king ? '👑' : ''}</div>` : ''}
+                  ${isMove ? `<span class="w-4 h-4 rounded-full bg-emerald-400 animate-ping"></span>` : ''}
+                </button>
+              `;
+            }
+          }
+          html += `</div>`;
+          stage.innerHTML = html;
+
+          stage.querySelectorAll('.ck-cell').forEach(btn => {
+            btn.onclick = () => {
+              if (gameOver || (vsAI && turn === 'b')) return;
+              const r = parseInt(btn.dataset.r, 10), c = parseInt(btn.dataset.c, 10);
+              const move = moves.find(m => m.r === r && m.c === c);
+              if (selected && move) {
+                makeMove(selected, move);
+                return;
+              }
+              if (board[r][c]?.side === turn) {
+                Sound.play('click', 600);
+                selected = { r, c };
+                moves = getPieceMoves(r, c);
+                render();
+              }
+            };
+          });
+        }
+
+        init();
+        return () => {};
+      }
+    };
+
+    /*************************************************************************
+     * GAME 8: CONNECT 4 (Classic 2P/AI + 4-Player 10x8 Super Arena)
+     *************************************************************************/
+    const Connect4Game = {
+      mount({ stage, controls, scoreboard }) {
+        const PLAYERS = [
+          { name: 'Cyan', color: '#22d3ee' },
+          { name: 'Pink', color: '#f43f5e' },
+          { name: 'Amber', color: '#fbbf24' },
+          { name: 'Emerald', color: '#10b981' }
+        ];
+        let numPlayers = 2;
+        let vsAI = true;
+        let rows = 6, cols = 7;
+        let grid = [];
+        let turn = 0;
+        let winCells = [];
+        let gameOver = false;
+
+        function init() {
+          rows = numPlayers === 4 ? 8 : 6;
+          cols = numPlayers === 4 ? 10 : 7;
+          grid = Array.from({ length: rows }, () => Array(cols).fill(null));
+          turn = 0;
+          winCells = [];
+          gameOver = false;
+          render();
+        }
+
+        function checkWin(r, c, p) {
+          const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+          for (const [dr, dc] of dirs) {
+            const cells = [[r, c]];
+            for (let s = 1; s < 4; s++) {
+              const nr = r + dr * s, nc = c + dc * s;
+              if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc] === p) cells.push([nr, nc]);
+              else break;
+            }
+            for (let s = 1; s < 4; s++) {
+              const nr = r - dr * s, nc = c - dc * s;
+              if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc] === p) cells.push([nr, nc]);
+              else break;
+            }
+            if (cells.length >= 4) return cells;
+          }
+          return null;
+        }
+
+        function dropCol(col, isAI = false) {
+          if (gameOver || (!isAI && vsAI && turn !== 0)) return;
+          let targetRow = -1;
+          for (let r = rows - 1; r >= 0; r--) {
+            if (grid[r][col] === null) { targetRow = r; break; }
+          }
+          if (targetRow === -1) return;
+
+          grid[targetRow][col] = turn;
+          Sound.play('move');
+
+          const won = checkWin(targetRow, col, turn);
+          if (won) {
+            winCells = won;
+            gameOver = true;
+            Sound.play('win');
+            render(targetRow, col);
+            App.showModal('🟡 Connect 4 Winner!', `<p class="text-base"><strong>${PLAYERS[turn].name}</strong> connected 4 in a row!</p>`);
+            return;
+          }
+
+          if (grid[0].every(v => v !== null)) {
+            gameOver = true;
+            render(targetRow, col);
+            App.showModal('🤝 Board Full!', `<p class="text-base">It's a cosmic draw!</p>`);
+            return;
+          }
+
+          turn = (turn + 1) % numPlayers;
+          render(targetRow, col);
+
+          if (!gameOver && vsAI && turn !== 0) {
+            setTimeout(aiDrop, 380);
+          }
+        }
+
+        function aiDrop() {
+          const validCols = [];
+          for (let c = 0; c < cols; c++) if (grid[0][c] === null) validCols.push(c);
+          if (!validCols.length) return;
+
+          // Check immediate win or block
+          for (const checkP of [turn, 0]) {
+            for (const c of validCols) {
+              let r = rows - 1;
+              while (r >= 0 && grid[r][c] !== null) r--;
+              grid[r][c] = checkP;
+              const w = checkWin(r, c, checkP);
+              grid[r][c] = null;
+              if (w) { dropCol(c, true); return; }
+            }
+          }
+          // Prefer center
+          validCols.sort((a, b) => Math.abs(cols / 2 - a) - Math.abs(cols / 2 - b));
+          dropCol(validCols[0], true);
+        }
+
+        controls.innerHTML = `
+          <div class="flex rounded-xl bg-white/5 p-1 border border-white/10">
+            <button data-p="2" class="c4-p-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950">2P (7×6)</button>
+            <button data-p="4" class="c4-p-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300">4P Arena (10×8)</button>
+          </div>
+          <button id="c4-ai-btn" class="neon-btn px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-cyan-200">1P + AI</button>
+          <button id="c4-reset-btn" class="neon-btn px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-slate-200">Reset</button>
+        `;
+        controls.querySelectorAll('.c4-p-btn').forEach(b => {
+          b.onclick = () => {
+            Sound.play('click');
+            numPlayers = parseInt(b.dataset.p, 10);
+            controls.querySelectorAll('.c4-p-btn').forEach(x => x.className = 'c4-p-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300');
+            b.className = 'c4-p-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950';
+            init();
+          };
+        });
+        document.getElementById('c4-ai-btn').onclick = (e) => {
+          Sound.play('click');
+          vsAI = !vsAI;
+          e.target.textContent = vsAI ? '1P + AI' : 'All Human';
+          init();
+        };
+        document.getElementById('c4-reset-btn').onclick = () => { Sound.play('click'); init(); };
+
+        function render(animR = -1, animC = -1) {
+          scoreboard.innerHTML = PLAYERS.slice(0, numPlayers).map((p, i) => `
+            <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-bold ${turn === i ? 'bg-white/10 border-white text-white scale-105' : 'border-white/10 text-slate-400'}">
+              <span class="w-3.5 h-3.5 rounded-full" style="background:${p.color}"></span>
+              <span>${vsAI && i > 0 ? `Bot ${i}` : p.name}</span>
+            </div>
+          `).join('');
+
+          let html = `<div class="p-3 rounded-3xl bg-indigo-950/90 border-2 border-indigo-400/40 shadow-2xl w-full max-w-[540px]">
+            <div class="grid gap-1.5" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr));">`;
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const val = grid[r][c];
+              const isWin = winCells.some(([wr, wc]) => wr === r && wc === c);
+              const isAnim = r === animR && c === animC;
+              html += `
+                <button data-c="${c}" class="c4-slot aspect-square rounded-full bg-slate-950/90 p-1 flex items-center justify-center cursor-pointer hover:ring-2 hover:ring-cyan-400/60 transition-all">
+                  ${val !== null ? `<div style="background:${PLAYERS[val].color};box-shadow:0 0 14px ${PLAYERS[val].color}" class="w-full h-full rounded-full ${isAnim ? 'animate-drop' : ''} ${isWin ? 'ring-4 ring-white animate-pulse' : ''}"></div>` : ''}
+                </button>
+              `;
+            }
+          }
+          html += `</div></div>`;
+          stage.innerHTML = html;
+
+          stage.querySelectorAll('.c4-slot').forEach(btn => {
+            btn.onclick = () => dropCol(parseInt(btn.dataset.c, 10));
+          });
+        }
+
+        init();
+        return () => {};
+      }
+    };
+
+    /*************************************************************************
+     * GAME 9: TIC-TAC-TOE (3x3 1P/2P + 5x5 4-Player Mega Grid)
+     *************************************************************************/
+    const TicTacToeGame = {
+      mount({ stage, controls, scoreboard }) {
+        const SYMBOLS = [
+          { glyph: '✕', name: 'Cyan X', color: 'text-cyan-300' },
+          { glyph: '◯', name: 'Pink O', color: 'text-rose-400' },
+          { glyph: '△', name: 'Amber Tri', color: 'text-amber-300' },
+          { glyph: '◇', name: 'Emerald Dia', color: 'text-emerald-300' }
+        ];
+        let numPlayers = 2;
+        let vsAI = true;
+        let size = 3;
+        let winLen = 3;
+        let board = [];
+        let turn = 0;
+        let gameOver = false;
+
+        function init() {
+          size = numPlayers === 4 ? 5 : 3;
+          winLen = numPlayers === 4 ? 4 : 3;
+          board = Array(size * size).fill(null);
+          turn = 0;
+          gameOver = false;
+          render();
+        }
+
+        function checkWinner() {
+          const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+          for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+              const p = board[r * size + c];
+              if (p === null) continue;
+              for (const [dr, dc] of dirs) {
+                let count = 1;
+                for (let s = 1; s < winLen; s++) {
+                  const nr = r + dr * s, nc = c + dc * s;
+                  if (nr >= 0 && nr < size && nc >= 0 && nc < size && board[nr * size + nc] === p) count++;
+                  else break;
+                }
+                if (count >= winLen) return p;
+              }
+            }
+          }
+          return null;
+        }
+
+        function playCell(idx, isAI = false) {
+          if (gameOver || board[idx] !== null || (!isAI && vsAI && turn !== 0)) return;
+          board[idx] = turn;
+          Sound.play('click', 520 + turn * 90);
+
+          const winner = checkWinner();
+          if (winner !== null) {
+            gameOver = true;
+            Sound.play('win');
+            render();
+            App.showModal('🎉 Tic-Tac-Toe Victory!', `<p class="text-base"><strong>${SYMBOLS[winner].name} (${SYMBOLS[winner].glyph})</strong> aligned ${winLen} in a row!</p>`);
+            return;
+          }
+          if (board.every(v => v !== null)) {
+            gameOver = true;
+            render();
+            App.showModal('🤝 Draw!', `<p class="text-base">Every cell is filled — Draw game!</p>`);
+            return;
+          }
+
+          turn = (turn + 1) % numPlayers;
+          render();
+
+          if (!gameOver && vsAI && turn !== 0) {
+            setTimeout(() => {
+              const empty = board.map((v, i) => v === null ? i : null).filter(v => v !== null);
+              if (!empty.length) return;
+              // Win or block check
+              for (const targetP of [turn, 0]) {
+                for (const i of empty) {
+                  board[i] = targetP;
+                  const w = checkWinner();
+                  board[i] = null;
+                  if (w === targetP) { playCell(i, true); return; }
+                }
+              }
+              const center = Math.floor(board.length / 2);
+              const pick = empty.includes(center) ? center : empty[Math.floor(Math.random() * empty.length)];
+              playCell(pick, true);
+            }, 340);
+          }
+        }
+
+        controls.innerHTML = `
+          <div class="flex rounded-xl bg-white/5 p-1 border border-white/10">
+            <button data-p="2" class="ttt-p-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950">2P (3×3)</button>
+            <button data-p="4" class="ttt-p-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300">4P (5×5)</button>
+          </div>
+          <button id="ttt-ai-btn" class="neon-btn px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-cyan-200">1P + AI</button>
+          <button id="ttt-reset-btn" class="neon-btn px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-slate-200">Reset</button>
+        `;
+        controls.querySelectorAll('.ttt-p-btn').forEach(b => {
+          b.onclick = () => {
+            Sound.play('click');
+            numPlayers = parseInt(b.dataset.p, 10);
+            controls.querySelectorAll('.ttt-p-btn').forEach(x => x.className = 'ttt-p-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300');
+            b.className = 'ttt-p-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950';
+            init();
+          };
+        });
+        document.getElementById('ttt-ai-btn').onclick = (e) => {
+          Sound.play('click');
+          vsAI = !vsAI;
+          e.target.textContent = vsAI ? '1P + AI' : 'All Human';
+          init();
+        };
+        document.getElementById('ttt-reset-btn').onclick = () => { Sound.play('click'); init(); };
+
+        function render() {
+          scoreboard.innerHTML = SYMBOLS.slice(0, numPlayers).map((s, i) => `
+            <div class="px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-bold ${turn === i ? 'bg-white/10 border-cyan-400 text-white' : 'border-white/10 text-slate-400'}">
+              <span class="${s.color} mr-1">${s.glyph}</span> ${vsAI && i > 0 ? `Bot ${i}` : s.name}
+            </div>
+          `).join('');
+
+          stage.innerHTML = `
+            <div class="grid gap-2.5 w-full max-w-[380px] aspect-square" style="grid-template-columns: repeat(${size}, minmax(0, 1fr));">
+              ${board.map((v, i) => `
+                <button data-i="${i}" class="ttt-cell rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-white/15 flex items-center justify-center ${size === 5 ? 'text-2xl sm:text-3xl' : 'text-4xl sm:text-5xl'} font-black shadow-lg transition-all">
+                  ${v !== null ? `<span class="${SYMBOLS[v].color} animate-pop">${SYMBOLS[v].glyph}</span>` : ''}
+                </button>
+              `).join('')}
+            </div>
+          `;
+          stage.querySelectorAll('.ttt-cell').forEach(b => {
+            b.onclick = () => playCell(parseInt(b.dataset.i, 10));
+          });
+        }
+
+        init();
+        return () => {};
+      }
+    };
+
+    /*************************************************************************
+     * GAME 10: COSMIC AIR HOCKEY / NEON PONG (1P AI, 2P & 4-Player Arena)
+     *************************************************************************/
+    const AirHockeyGame = {
+      mount({ stage, controls, scoreboard }) {
+        let mode = '1p'; // '1p', '2p', '4p'
+        let scores = [0, 0, 0, 0];
+        let animId = null;
+
+        const wrap = document.createElement('div');
+        wrap.className = 'w-full max-w-[440px] aspect-square relative';
+        const canvas = document.createElement('canvas');
+        canvas.className = 'w-full h-full rounded-3xl border-2 border-cyan-400/40 bg-slate-950 shadow-2xl';
+        wrap.appendChild(canvas);
+        stage.appendChild(wrap);
+        const ctx = canvas.getContext('2d');
+
+        let W = 400, H = 400;
+        function resize() {
+          const rect = wrap.getBoundingClientRect();
+          W = Math.max(280, rect.width);
+          H = W;
+          canvas.width = W;
+          canvas.height = H;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        let puck = { x: W / 2, y: H / 2, vx: 3.4, vy: 2.8, r: 14 };
+        let paddles = [];
+
+        function resetGame() {
+          scores = mode === '4p' ? [5, 5, 5, 5] : [0, 0];
+          paddles = [
+            { x: W / 2, y: H - 36, r: 24, color: '#22d3ee' }, // Bottom (P1)
+            { x: W / 2, y: 36, r: 24, color: '#f43f5e' },     // Top (P2 / AI)
+            { x: 36, y: H / 2, r: 24, color: '#fbbf24' },     // Left (P3)
+            { x: W - 36, y: H / 2, r: 24, color: '#10b981' }  // Right (P4)
+          ];
+          resetPuck();
+          updateScoreboard();
+        }
+
+        function resetPuck() {
+          puck.x = W / 2;
+          puck.y = H / 2;
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 4.2;
+          puck.vx = Math.cos(ang) * spd;
+          puck.vy = Math.sin(ang) * spd;
+          if (Math.abs(puck.vy) < 1.5) puck.vy = puck.vy >= 0 ? 2.5 : -2.5;
+        }
+
+        function updateScoreboard() {
+          if (mode === '4p') {
+            scoreboard.innerHTML = `
+              <span class="text-xs font-bold text-cyan-300">Bottom: ${scores[0]}❤️</span>
+              <span class="text-xs font-bold text-rose-400">Top: ${scores[1]}❤️</span>
+              <span class="text-xs font-bold text-amber-300">Left: ${scores[2]}❤️</span>
+              <span class="text-xs font-bold text-emerald-300">Right: ${scores[3]}❤️</span>
+            `;
+          } else {
+            scoreboard.innerHTML = `
+              <span class="text-sm font-bold text-cyan-300">Cyan (Bottom): <strong class="font-display text-white">${scores[0]}</strong></span>
+              <span class="text-xs text-slate-400">First to 7 Wins!</span>
+              <span class="text-sm font-bold text-rose-400">${mode === '1p' ? 'AI' : 'Pink'} (Top): <strong class="font-display text-white">${scores[1]}</strong></span>
+            `;
+          }
+        }
+
+        canvas.addEventListener('pointermove', e => {
+          const rect = canvas.getBoundingClientRect();
+          const px = e.clientX - rect.left;
+          const py = e.clientY - rect.top;
+          if (mode === '2p' && py < H / 2) {
+            paddles[1].x = Math.max(30, Math.min(W - 30, px));
+            paddles[1].y = Math.max(25, Math.min(H / 2 - 25, py));
+          } else {
+            paddles[0].x = Math.max(30, Math.min(W - 30, px));
+            paddles[0].y = Math.max(H / 2 + 25, Math.min(H - 25, py));
+          }
+        });
+
+        controls.innerHTML = `
+          <div class="flex rounded-xl bg-white/5 p-1 border border-white/10">
+            <button data-m="1p" class="ah-m-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950">1P vs AI</button>
+            <button data-m="2p" class="ah-m-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300">2P Touch</button>
+            <button data-m="4p" class="ah-m-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300">4P Arena</button>
+          </div>
+          <button id="ah-reset" class="neon-btn px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-slate-200">Reset</button>
+        `;
+        controls.querySelectorAll('.ah-m-btn').forEach(b => {
+          b.onclick = () => {
+            Sound.play('click');
+            mode = b.dataset.m;
+            controls.querySelectorAll('.ah-m-btn').forEach(x => x.className = 'ah-m-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300');
+            b.className = 'ah-m-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950';
+            resetGame();
+          };
+        });
+        document.getElementById('ah-reset').onclick = () => { Sound.play('click'); resetGame(); };
+
+        function step() {
+          ctx.clearRect(0, 0, W, H);
+
+          // Rink markings
+          ctx.strokeStyle = 'rgba(34, 211, 238, 0.2)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(0, H / 2);
+          ctx.lineTo(W, H / 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(W / 2, H / 2, W * 0.14, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // AI movement for Top (and Left/Right in 4P)
+          if (mode === '1p' || mode === '4p') {
+            paddles[1].x += (puck.x - paddles[1].x) * 0.085;
+            paddles[1].x = Math.max(30, Math.min(W - 30, paddles[1].x));
+          }
+          if (mode === '4p') {
+            paddles[2].y += (puck.y - paddles[2].y) * 0.08;
+            paddles[3].y += (puck.y - paddles[3].y) * 0.08;
+          }
+
+          // Move puck
+          puck.x += puck.vx;
+          puck.y += puck.vy;
+
+          const activeCount = mode === '4p' ? 4 : 2;
+          for (let i = 0; i < activeCount; i++) {
+            const pad = paddles[i];
+            const dist = Math.hypot(puck.x - pad.x, puck.y - pad.y);
+            if (dist < puck.r + pad.r) {
+              Sound.play('click', 720);
+              const ang = Math.atan2(puck.y - pad.y, puck.x - pad.x);
+              const spd = Math.min(8.5, Math.hypot(puck.vx, puck.vy) * 1.06 + 0.3);
+              puck.vx = Math.cos(ang) * spd;
+              puck.vy = Math.sin(ang) * spd;
+              puck.x = pad.x + Math.cos(ang) * (puck.r + pad.r + 2);
+              puck.y = pad.y + Math.sin(ang) * (puck.r + pad.r + 2);
+            }
+          }
+
+          // Wall & Goal collisions
+          const goalHalf = W * 0.24;
+          if (mode !== '4p') {
+            if (puck.x - puck.r < 0 || puck.x + puck.r > W) {
+              puck.vx *= -1;
+              puck.x = Math.max(puck.r, Math.min(W - puck.r, puck.x));
+            }
+            if (puck.y - puck.r < 0) {
+              if (Math.abs(puck.x - W / 2) < goalHalf) {
+                scores[0]++;
+                Sound.play('bonus');
+                updateScoreboard();
+                if (scores[0] >= 7) { App.showModal('🏒 Goal Champion!', '<p>Cyan wins 7–' + scores[1] + '!</p>'); resetGame(); }
+                else resetPuck();
+              } else { puck.vy *= -1; puck.y = puck.r; }
+            }
+            if (puck.y + puck.r > H) {
+              if (Math.abs(puck.x - W / 2) < goalHalf) {
+                scores[1]++;
+                Sound.play('capture');
+                updateScoreboard();
+                if (scores[1] >= 7) { App.showModal('🏒 Match Complete!', '<p>Top Player wins 7–' + scores[0] + '!</p>'); resetGame(); }
+                else resetPuck();
+              } else { puck.vy *= -1; puck.y = H - puck.r; }
+            }
+          } else {
+            // 4-Wall Arena
+            if (puck.y + puck.r > H) { scores[0] = Math.max(0, scores[0] - 1); Sound.play('capture'); updateScoreboard(); resetPuck(); }
+            else if (puck.y - puck.r < 0) { scores[1] = Math.max(0, scores[1] - 1); Sound.play('capture'); updateScoreboard(); resetPuck(); }
+            else if (puck.x - puck.r < 0) { scores[2] = Math.max(0, scores[2] - 1); Sound.play('capture'); updateScoreboard(); resetPuck(); }
+            else if (puck.x + puck.r > W) { scores[3] = Math.max(0, scores[3] - 1); Sound.play('capture'); updateScoreboard(); resetPuck(); }
+          }
+
+          // Draw Goals (2P/1P)
+          if (mode !== '4p') {
+            ctx.fillStyle = 'rgba(244, 63, 94, 0.45)';
+            ctx.fillRect(W / 2 - goalHalf, 0, goalHalf * 2, 6);
+            ctx.fillStyle = 'rgba(34, 211, 238, 0.45)';
+            ctx.fillRect(W / 2 - goalHalf, H - 6, goalHalf * 2, 6);
+          }
+
+          // Draw Paddles
+          for (let i = 0; i < activeCount; i++) {
+            const pad = paddles[i];
+            ctx.beginPath();
+            ctx.arc(pad.x, pad.y, pad.r, 0, Math.PI * 2);
+            ctx.fillStyle = pad.color;
+            ctx.shadowBlur = 14;
+            ctx.shadowColor = pad.color;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+          }
+
+          // Draw Puck
+          ctx.beginPath();
+          ctx.arc(puck.x, puck.y, puck.r, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowBlur = 18;
+          ctx.shadowColor = '#38bdf8';
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          animId = requestAnimationFrame(step);
+        }
+
+        resetGame();
+        step();
+        return () => {
+          cancelAnimationFrame(animId);
+          window.removeEventListener('resize', resize);
+        };
+      }
+    };
+
+    /*************************************************************************
+     * GAME 11: REVERSI / OTHELLO
+     *************************************************************************/
+    const ReversiGame = {
+      mount({ stage, controls, scoreboard }) {
+        let vsAI = true;
+        let board = [];
+        let turn = 'c'; // 'c' (Cyan) vs 'p' (Pink)
+
+        function init() {
+          board = Array.from({ length: 8 }, () => Array(8).fill(null));
+          board[3][3] = 'p'; board[3][4] = 'c';
+          board[4][3] = 'c'; board[4][4] = 'p';
+          turn = 'c';
+          render();
+        }
+
+        function getFlips(r, c, side) {
+          if (board[r][c] !== null) return [];
+          const opp = side === 'c' ? 'p' : 'c';
+          const dirs = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
+          const allFlips = [];
+          for (const [dr, dc] of dirs) {
+            const line = [];
+            let nr = r + dr, nc = c + dc;
+            while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && board[nr][nc] === opp) {
+              line.push([nr, nc]);
+              nr += dr; nc += dc;
+            }
+            if (line.length > 0 && nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && board[nr][nc] === side) {
+              allFlips.push(...line);
+            }
+          }
+          return allFlips;
+        }
+
+        function validMoves(side) {
+          const list = [];
+          for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+              const flips = getFlips(r, c, side);
+              if (flips.length > 0) list.push({ r, c, flips });
+            }
+          }
+          return list;
+        }
+
+        function play(r, c) {
+          const flips = getFlips(r, c, turn);
+          if (!flips.length) return;
+          board[r][c] = turn;
+          flips.forEach(([fr, fc]) => board[fr][fc] = turn);
+          Sound.play('move');
+
+          const nextSide = turn === 'c' ? 'p' : 'c';
+          if (validMoves(nextSide).length > 0) {
+            turn = nextSide;
+          } else if (validMoves(turn).length === 0) {
+            const cScore = board.flat().filter(x => x === 'c').length;
+            const pScore = board.flat().filter(x => x === 'p').length;
+            Sound.play('win');
+            render();
+            App.showModal('🌓 Reversi Complete!', `<p class="text-base">Cyan: <strong>${cScore}</strong> — Pink: <strong>${pScore}</strong>. <strong>${cScore > pScore ? 'Cyan' : (pScore > cScore ? 'Pink' : 'Tie')}</strong> wins!</p>`);
+            return;
+          } else {
+            App.toast('Opponent has no moves — Extra turn!', 'amber');
+          }
+
+          render();
+          if (vsAI && turn === 'p') {
+            setTimeout(() => {
+              const ms = validMoves('p');
+              if (!ms.length) return;
+              // Prefer corners or max flips
+              ms.sort((a, b) => {
+                const cornerA = (a.r === 0 || a.r === 7) && (a.c === 0 || a.c === 7) ? 20 : 0;
+                const cornerB = (b.r === 0 || b.r === 7) && (b.c === 0 || b.c === 7) ? 20 : 0;
+                return (b.flips.length + cornerB) - (a.flips.length + cornerA);
+              });
+              play(ms[0].r, ms[0].c);
+            }, 420);
+          }
+        }
+
+        controls.innerHTML = `
+          <button id="rv-mode" class="neon-btn px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-cyan-200">1P vs AI</button>
+          <button id="rv-reset" class="neon-btn px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-slate-200">Reset</button>
+        `;
+        document.getElementById('rv-mode').onclick = (e) => { Sound.play('click'); vsAI = !vsAI; e.target.textContent = vsAI ? '1P vs AI' : '2P Pass'; init(); };
+        document.getElementById('rv-reset').onclick = () => { Sound.play('click'); init(); };
+
+        function render() {
+          const cCount = board.flat().filter(x => x === 'c').length;
+          const pCount = board.flat().filter(x => x === 'p').length;
+          const hints = validMoves(turn);
+
+          scoreboard.innerHTML = `
+            <span class="px-3 py-1 rounded-xl text-xs sm:text-sm font-bold ${turn === 'c' ? 'bg-cyan-500/20 border border-cyan-400 text-cyan-200' : 'text-slate-400'}">Cyan: ${cCount}</span>
+            <span class="text-xs font-bold text-slate-300">${turn === 'c' ? 'Cyan Turn' : (vsAI ? 'Pink AI...' : 'Pink Turn')}</span>
+            <span class="px-3 py-1 rounded-xl text-xs sm:text-sm font-bold ${turn === 'p' ? 'bg-rose-500/20 border border-rose-400 text-rose-200' : 'text-slate-400'}">Pink: ${pCount}</span>
+          `;
+
+          let html = `<div class="grid grid-cols-8 gap-1 p-2 rounded-2xl bg-emerald-950/60 border border-emerald-400/30 w-full max-w-[420px] aspect-square">`;
+          for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+              const v = board[r][c];
+              const isHint = !(vsAI && turn === 'p') && hints.some(h => h.r === r && h.c === c);
+              html += `
+                <button data-r="${r}" data-c="${c}" class="rv-cell rounded-lg bg-slate-900/90 flex items-center justify-center relative">
+                  ${v ? `<div class="w-[78%] h-[78%] rounded-full animate-pop ${v === 'c' ? 'bg-cyan-400 shadow-[0_0_12px_#22d3ee]' : 'bg-rose-500 shadow-[0_0_12px_#f43f5e]'}"></div>` : ''}
+                  ${isHint ? `<span class="w-2.5 h-2.5 rounded-full bg-emerald-400/70"></span>` : ''}
+                </button>
+              `;
+            }
+          }
+          html += `</div>`;
+          stage.innerHTML = html;
+          stage.querySelectorAll('.rv-cell').forEach(b => {
+            b.onclick = () => { if (!(vsAI && turn === 'p')) play(parseInt(b.dataset.r, 10), parseInt(b.dataset.c, 10)); };
+          });
+        }
+
+        init();
+        return () => {};
+      }
+    };
+
+    /*************************************************************************
+     * GAME 12: STARLIGHT MANCALA
+     *************************************************************************/
+    const MancalaGame = {
+      mount({ stage, controls, scoreboard }) {
+        // Pits 0..5 = P1 bottom; 6 = P1 Store; 7..12 = P2 top; 13 = P2 Store
+        let vsAI = true;
+        let pits = [];
+        let turn = 0; // 0 = P1, 1 = P2
+
+        function init() {
+          pits = [4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0];
+          turn = 0;
+          render();
+        }
+
+        function sow(idx) {
+          if (turn === 0 && (idx < 0 || idx > 5)) return;
+          if (turn === 1 && (idx < 7 || idx > 12)) return;
+          let gems = pits[idx];
+          if (gems === 0) return;
+          pits[idx] = 0;
+          Sound.play('move');
+
+          let cur = idx;
+          while (gems > 0) {
+            cur = (cur + 1) % 14;
+            if (turn === 0 && cur === 13) continue;
+            if (turn === 1 && cur === 6) continue;
+            pits[cur]++;
+            gems--;
+          }
+
+          // Capture opposite if landed in own empty pit
+          if (turn === 0 && cur >= 0 && cur <= 5 && pits[cur] === 1) {
+            const opp = 12 - cur;
+            if (pits[opp] > 0) {
+              pits[6] += pits[opp] + 1;
+              pits[opp] = 0;
+              pits[cur] = 0;
+              Sound.play('bonus');
+              App.toast('Captured opposite pit gems!', 'cyan');
+            }
+          } else if (turn === 1 && cur >= 7 && cur <= 12 && pits[cur] === 1) {
+            const opp = 12 - cur;
+            if (pits[opp] > 0) {
+              pits[13] += pits[opp] + 1;
+              pits[opp] = 0;
+              pits[cur] = 0;
+              Sound.play('bonus');
+            }
+          }
+
+          // Check empty side
+          const p1Empty = pits.slice(0, 6).every(x => x === 0);
+          const p2Empty = pits.slice(7, 13).every(x => x === 0);
+          if (p1Empty || p2Empty) {
+            pits[6] += pits.slice(0, 6).reduce((a, b) => a + b, 0);
+            pits[13] += pits.slice(7, 13).reduce((a, b) => a + b, 0);
+            for (let i = 0; i < 6; i++) pits[i] = 0;
+            for (let i = 7; i < 13; i++) pits[i] = 0;
+            Sound.play('win');
+            render();
+            App.showModal('💎 Mancala Complete!', `<p class="text-base">Cyan Store: <strong>${pits[6]}</strong> — Amber Store: <strong>${pits[13]}</strong>!</p>`);
+            return;
+          }
+
+          // Free turn if landed in own Store
+          const freeTurn = (turn === 0 && cur === 6) || (turn === 1 && cur === 13);
+          if (freeTurn) {
+            App.toast('Landed in Store — Free Extra Turn!', 'amber');
+          } else {
+            turn = 1 - turn;
+          }
+          render();
+
+          if (vsAI && turn === 1) {
+            setTimeout(() => {
+              const valid = [7, 8, 9, 10, 11, 12].filter(i => pits[i] > 0);
+              if (!valid.length) return;
+              // Prefer move landing in store 13
+              const storeMove = valid.find(i => (i + pits[i]) % 14 === 13);
+              sow(storeMove !== undefined ? storeMove : valid[Math.floor(Math.random() * valid.length)]);
+            }, 520);
+          }
+        }
+
+        controls.innerHTML = `
+          <button id="mc-mode" class="neon-btn px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-cyan-200">1P vs AI</button>
+          <button id="mc-reset" class="neon-btn px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-slate-200">Reset</button>
+        `;
+        document.getElementById('mc-mode').onclick = (e) => { Sound.play('click'); vsAI = !vsAI; e.target.textContent = vsAI ? '1P vs AI' : '2P Pass'; init(); };
+        document.getElementById('mc-reset').onclick = () => { Sound.play('click'); init(); };
+
+        function render() {
+          scoreboard.innerHTML = `
+            <span class="text-xs sm:text-sm font-bold text-cyan-300">Cyan Store: <strong class="font-display text-white">${pits[6]}</strong></span>
+            <span class="text-xs font-bold text-slate-300">${turn === 0 ? 'Cyan Turn (Bottom Row)' : (vsAI ? 'Amber AI...' : 'Amber Turn (Top Row)')}</span>
+            <span class="text-xs sm:text-sm font-bold text-amber-300">Amber Store: <strong class="font-display text-white">${pits[13]}</strong></span>
+          `;
+
+          stage.innerHTML = `
+            <div class="w-full max-w-xl p-4 rounded-3xl bg-slate-950/90 border border-indigo-400/30 grid grid-cols-8 gap-2 items-center">
+              <!-- P2 Store (Left) -->
+              <div class="row-span-2 h-36 rounded-2xl bg-amber-500/15 border border-amber-400/40 flex flex-col items-center justify-center">
+                <span class="text-[10px] font-bold text-amber-300">AMBER</span>
+                <span class="font-display text-2xl font-black text-white">${pits[13]}</span>
+              </div>
+
+              <!-- Top Row (P2 pits 12..7) -->
+              ${[12, 11, 10, 9, 8, 7].map(idx => `
+                <button data-i="${idx}" class="mc-pit h-16 rounded-2xl bg-slate-900 border ${turn === 1 && !vsAI && pits[idx] > 0 ? 'border-amber-400 hover:bg-amber-500/20 cursor-pointer' : 'border-white/10'} flex flex-col items-center justify-center">
+                  <span class="font-display font-bold text-lg text-amber-200">${pits[idx]}</span>
+                  <span class="text-[10px] text-amber-400">${'💎'.repeat(Math.min(5, pits[idx]))}</span>
+                </button>
+              `).join('')}
+
+              <!-- P1 Store (Right) -->
+              <div class="row-span-2 h-36 rounded-2xl bg-cyan-500/15 border border-cyan-400/40 flex flex-col items-center justify-center">
+                <span class="text-[10px] font-bold text-cyan-300">CYAN</span>
+                <span class="font-display text-2xl font-black text-white">${pits[6]}</span>
+              </div>
+
+              <!-- Bottom Row (P1 pits 0..5) -->
+              ${[0, 1, 2, 3, 4, 5].map(idx => `
+                <button data-i="${idx}" class="mc-pit h-16 rounded-2xl bg-slate-900 border ${turn === 0 && pits[idx] > 0 ? 'border-cyan-400 hover:bg-cyan-500/20 cursor-pointer' : 'border-white/10'} flex flex-col items-center justify-center">
+                  <span class="font-display font-bold text-lg text-cyan-200">${pits[idx]}</span>
+                  <span class="text-[10px] text-cyan-400">${'💎'.repeat(Math.min(5, pits[idx]))}</span>
+                </button>
+              `).join('')}
+            </div>
+          `;
+
+          stage.querySelectorAll('.mc-pit').forEach(b => {
+            b.onclick = () => {
+              const i = parseInt(b.dataset.i, 10);
+              if (vsAI && turn === 1) return;
+              sow(i);
+            };
+          });
+        }
+
+        init();
+        return () => {};
+      }
+    };
+
+    /*************************************************************************
+     * GAME 13: COSMIC SIMON PULSE (1P High Score or 2-4P Pass Elimination)
+     *************************************************************************/
+    const SimonGame = {
+      mount({ stage, controls, scoreboard }) {
+        const PADS = [
+          { name: 'Cyan', color: 'bg-cyan-500', active: 'bg-cyan-200 scale-105 shadow-[0_0_35px_#22d3ee]', freq: 329.63 },
+          { name: 'Rose', color: 'bg-rose-500', active: 'bg-rose-200 scale-105 shadow-[0_0_35px_#f43f5e]', freq: 392.00 },
+          { name: 'Amber', color: 'bg-amber-400', active: 'bg-amber-100 scale-105 shadow-[0_0_35px_#fbbf24]', freq: 440.00 },
+          { name: 'Emerald', color: 'bg-emerald-500', active: 'bg-emerald-200 scale-105 shadow-[0_0_35px_#10b981]', freq: 523.25 }
+        ];
+        let numPlayers = 1;
+        let alive = [true];
+        let turn = 0;
+        let sequence = [];
+        let userStep = 0;
+        let playingBack = false;
+        let litPad = -1;
+
+        function startGame() {
+          alive = Array(numPlayers).fill(true);
+          turn = 0;
+          sequence = [];
+          nextRound();
+        }
+
+        function nextRound() {
+          sequence.push(Math.floor(Math.random() * 4));
+          userStep = 0;
+          playSequence();
+        }
+
+        function playSequence() {
+          playingBack = true;
+          render();
+          sequence.forEach((padIdx, i) => {
+            setTimeout(() => {
+              litPad = padIdx;
+              Sound.play('tone', PADS[padIdx].freq);
+              render();
+              setTimeout(() => {
+                litPad = -1;
+                render();
+                if (i === sequence.length - 1) {
+                  playingBack = false;
+                  render();
+                }
+              }, 300);
+            }, 480 * (i + 1));
+          });
+        }
+
+        function pressPad(idx) {
+          if (playingBack || sequence.length === 0) return;
+          litPad = idx;
+          Sound.play('tone', PADS[idx].freq);
+          render();
+          setTimeout(() => { litPad = -1; render(); }, 180);
+
+          if (idx === sequence[userStep]) {
+            userStep++;
+            if (userStep === sequence.length) {
+              if (numPlayers > 1) {
+                for (let s = 1; s <= numPlayers; s++) {
+                  const nxt = (turn + s) % numPlayers;
+                  if (alive[nxt]) { turn = nxt; break; }
+                }
+              }
+              setTimeout(nextRound, 600);
+            }
+          } else {
+            Sound.play('error');
+            if (numPlayers === 1) {
+              App.showModal('🎵 Sequence Over!', `<p class="text-base">You reached <strong>Level ${sequence.length}</strong>!</p>`);
+              sequence = [];
+              render();
+            } else {
+              alive[turn] = false;
+              App.toast(`Player ${turn + 1} missed the sequence & is eliminated!`, 'rose');
+              const survivors = alive.map((a, i) => a ? i : -1).filter(i => i !== -1);
+              if (survivors.length <= 1) {
+                Sound.play('win');
+                App.showModal('🏆 Cosmic Simon Winner!', `<p class="text-base"><strong>Player ${survivors[0] + 1}</strong> wins the memory showdown!</p>`);
+                sequence = [];
+                render();
+              } else {
+                turn = survivors[0];
+                setTimeout(nextRound, 700);
+              }
+            }
+          }
+        }
+
+        controls.innerHTML = `
+          <div class="flex rounded-xl bg-white/5 p-1 border border-white/10">
+            <button data-p="1" class="sm-p-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950">1P Solo</button>
+            <button data-p="2" class="sm-p-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300">2P</button>
+            <button data-p="4" class="sm-p-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300">4P Party</button>
+          </div>
+          <button id="sm-start" class="neon-btn px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Start Sequence</button>
+        `;
+        controls.querySelectorAll('.sm-p-btn').forEach(b => {
+          b.onclick = () => {
+            Sound.play('click');
+            numPlayers = parseInt(b.dataset.p, 10);
+            controls.querySelectorAll('.sm-p-btn').forEach(x => x.className = 'sm-p-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300');
+            b.className = 'sm-p-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950';
+            startGame();
+          };
+        });
+        document.getElementById('sm-start').onclick = () => { Sound.play('click'); startGame(); };
+
+        function render() {
+          scoreboard.innerHTML = `
+            <span class="text-xs sm:text-sm font-bold text-cyan-300">Level: <strong class="font-display text-white">${sequence.length}</strong></span>
+            <span class="text-xs font-bold text-amber-300">${playingBack ? '👀 Watch & Listen...' : (sequence.length ? `Player ${turn + 1}'s Turn (${userStep}/${sequence.length})` : 'Click Start Sequence!')}</span>
+          `;
+          stage.innerHTML = `
+            <div class="grid grid-cols-2 gap-4 w-full max-w-[340px] aspect-square">
+              ${PADS.map((p, idx) => `
+                <button data-i="${idx}" class="sm-pad rounded-3xl transition-all duration-150 ${litPad === idx ? p.active : `${p.color} opacity-75 hover:opacity-95`}">
+                </button>
+              `).join('')}
+            </div>
+          `;
+          stage.querySelectorAll('.sm-pad').forEach(b => {
+            b.onclick = () => pressPad(parseInt(b.dataset.i, 10));
+          });
+        }
+
+        render();
+        return () => {};
+      }
+    };
+
+    /*************************************************************************
+     * GAME 14: STARLIGHT STONES (NIM)
+     *************************************************************************/
+    const NimGame = {
+      mount({ stage, controls, scoreboard }) {
+        let vsAI = true;
+        let piles = [1, 3, 5, 7];
+        let turn = 0;
+        let selectedRow = -1;
+        let selectedCount = 0;
+
+        function init() {
+          piles = [1, 3, 5, 7];
+          turn = 0;
+          selectedRow = -1;
+          selectedCount = 0;
+          render();
+        }
+
+        function confirmTake() {
+          if (selectedRow === -1 || selectedCount < 1) return;
+          piles[selectedRow] -= selectedCount;
+          Sound.play('move');
+          selectedRow = -1;
+          selectedCount = 0;
+
+          const remaining = piles.reduce((a, b) => a + b, 0);
+          if (remaining === 0) {
+            // Misere Nim: whoever took the last stone loses!
+            const winner = turn === 0 ? (vsAI ? 'Cosmic AI' : 'Player 2') : 'Player 1';
+            Sound.play('win');
+            render();
+            App.showModal('✨ Starlight Nim Winner!', `<p class="text-base">Player ${turn + 1} was forced to take the final crystal — <strong>${winner}</strong> wins!</p>`);
+            return;
+          }
+
+          turn = 1 - turn;
+          render();
+
+          if (vsAI && turn === 1) {
+            setTimeout(() => {
+              // Smart Nim-sum strategy
+              const nonZero = piles.map((v, i) => ({ v, i })).filter(x => x.v > 0);
+              let pickRow = nonZero[0].i;
+              let pickAmt = 1;
+              for (const { v, i } of nonZero) {
+                for (let take = 1; take <= Math.min(3, v); take++) {
+                  const test = [...piles];
+                  test[i] -= take;
+                  const xor = test.reduce((a, b) => a ^ b, 0);
+                  if (xor === 0) { pickRow = i; pickAmt = take; break; }
+                }
+              }
+              selectedRow = pickRow;
+              selectedCount = pickAmt;
+              confirmTake();
+            }, 450);
+          }
+        }
+
+        controls.innerHTML = `
+          <button id="nm-mode" class="neon-btn px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-cyan-200">1P vs AI</button>
+          <button id="nm-reset" class="neon-btn px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-slate-200">Reset</button>
+        `;
+        document.getElementById('nm-mode').onclick = (e) => { Sound.play('click'); vsAI = !vsAI; e.target.textContent = vsAI ? '1P vs AI' : '2P Pass'; init(); };
+        document.getElementById('nm-reset').onclick = () => { Sound.play('click'); init(); };
+
+        function render() {
+          scoreboard.innerHTML = `
+            <span class="text-xs sm:text-sm font-bold ${turn === 0 ? 'text-cyan-300' : 'text-slate-400'}">Player 1</span>
+            <span class="text-xs font-bold text-amber-300">Take 1–3 crystals from one row (Avoid the last one!)</span>
+            <span class="text-xs sm:text-sm font-bold ${turn === 1 ? 'text-rose-400' : 'text-slate-400'}">${vsAI ? 'Cosmic AI' : 'Player 2'}</span>
+          `;
+
+          stage.innerHTML = `
+            <div class="space-y-4 w-full max-w-md flex flex-col items-center">
+              ${piles.map((count, rIdx) => `
+                <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-950/70 border ${selectedRow === rIdx ? 'border-amber-400' : 'border-white/10'} w-full justify-center">
+                  ${count === 0 ? '<span class="text-xs text-slate-500">Depleted</span>' : Array.from({ length: count }, (_, sIdx) => {
+                    const isPicked = selectedRow === rIdx && sIdx >= count - selectedCount;
+                    return `<button data-r="${rIdx}" data-k="${count - sIdx}" class="nm-stone w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-xl transition-all ${isPicked ? 'bg-amber-400/30 ring-2 ring-amber-400 scale-110' : 'bg-cyan-500/20 hover:bg-cyan-400/30 border border-cyan-400/40'}">💎</button>`;
+                  }).join('')}
+                </div>
+              `).join('')}
+
+              <button id="nm-take-btn" class="neon-btn px-6 py-3 rounded-2xl font-extrabold text-sm ${selectedCount > 0 ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 shadow-lg' : 'bg-white/5 text-slate-500 cursor-not-allowed'}">
+                Collect ${selectedCount > 0 ? `${selectedCount} Crystal${selectedCount > 1 ? 's' : ''}` : 'Crystals'}
+              </button>
+            </div>
+          `;
+
+          stage.querySelectorAll('.nm-stone').forEach(b => {
+            b.onclick = () => {
+              if (vsAI && turn === 1) return;
+              const r = parseInt(b.dataset.r, 10);
+              const k = Math.min(3, parseInt(b.dataset.k, 10));
+              Sound.play('click', 650);
+              selectedRow = r;
+              selectedCount = k;
+              render();
+            };
+          });
+          document.getElementById('nm-take-btn').onclick = () => {
+            if (!(vsAI && turn === 1)) confirmTake();
+          };
+        }
+
+        init();
+        return () => {};
+      }
+    };
+
+    // Boot NavaGames
+    window.addEventListener('DOMContentLoaded', () => App.init());
+  </script>
+</body>
+</html>
